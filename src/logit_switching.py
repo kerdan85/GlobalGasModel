@@ -115,7 +115,7 @@ def run():
     # below-threshold region (gas above parity -> no leakage)
     ax.axvspan(0.0, df["delivered_margin_usd_mmbtu"].max(), color=SHADE, zorder=0)
     ax.axvline(0.0, color=SLATE, lw=1.2, ls=":", zorder=2)
-    ax.text(0.06, ESL_PLATEAU * 0.96, "coal-parity wall\n(delivered gas = coal)",
+    ax.text(0.06, ESL_PLATEAU * 0.96, "central coal parity\n(delivered gas = coal)",
             fontsize=8.5, color=SLATE, va="top")
 
     x = df["delivered_margin_usd_mmbtu"]
@@ -127,20 +127,14 @@ def run():
     ax.set_xlim(2.0, -3.0)   # decreasing rightward: increasing decarbonisation pressure
     ax.set_ylim(0, ESL_PLATEAU + 4)
     ax.set_xlabel("Delivered US LNG relative to coal parity  (model \$/MMBtu)\n"
-                  "$\\leftarrow$ lower (security premium / carbon price)      higher $\\rightarrow$")
-    ax.set_ylabel("Energy Sovereignty Leakage (%)")
-    ax.set_title("The leakage threshold survives smooth inter-supplier substitution")
+                  "gas costlier than coal $\\leftarrow$      $\\rightarrow$ gas cheaper (security premium / carbon price)")
+    ax.set_ylabel("Leakage through the coal-switching channel\n(%, illustrative scale)")
     ax.legend(frameon=False, fontsize=9, loc="upper left")
-    ax.annotate("threshold at the same\ndelivered-cost crossing",
-                xy=(0.0, ESL_PLATEAU / 2), xytext=(-1.6, ESL_PLATEAU * 0.62),
-                fontsize=8.5, color=SLATE,
-                arrowprops=dict(arrowstyle="->", color=SLATE, lw=0.9))
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     fig.tight_layout()
     out = os.path.join(_FIG, "Threshold_logit_vs_leastcost")
     fig.savefig(out + ".png", dpi=300, bbox_inches="tight")
-    fig.savefig(out + ".pdf", bbox_inches="tight")
     plt.close(fig)
 
     print("logit-vs-least-cost threshold check:")

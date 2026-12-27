@@ -1,0 +1,33 @@
+Name,Kind,2025,2027,2030,2035,2040,2045,2050,Basis
+# 2050 column: continuation of the 2040-45 trend (contracts: continued roll-off) --
+# placeholder to be verified against published outlooks.
+# SENSITIVITY VARIANT (run_hormuz_sensitivity.py): Strait of Hormuz largely closed through
+# 2027 (Qatar ~ domestic use + ~14 BCM exports); damaged trains back by 2029-30 and North
+# Field South/West delayed, so 2030 is 200 instead of 218. Otherwise identical.
+# Used only when CALIBRATION = "revised" (src/config.py).
+# Explicit capacity paths (BCM/yr) that REPLACE the generic SupplyGrowth factor for the
+# listed generators and links. Exporter generators are set to (model regional demand +
+# net exports), with 2025 exports calibrated to observed 2024-25 trade and later years
+# to sanctioned/announced capacity. All values approximate -- verify before publication.
+QATAR,generator,150,60,200,243,246,249,252,"exports 105 (77 mtpa, 2024-25); ~90 in 2027 after the 2026 Ras Laffan damage (17% of capacity out, repairs ~3 yr) with first NFE train; ~170 by 2030 (NFE+NFS); ~193 later (142 mtpa)"
+MIDDLE_EAST,generator,313,,348,365,385,400,415,"Oman+UAE LNG exports 23 -> 43 by 2030 (Ruwais, Oman T4) -> 50"
+NORTH_AFRICA,generator,175,,183,187,192,198,203,"Algeria/Libya/Egypt net exports ~45 (2024), flat-to-declining"
+SUBSAHARAN_AFRICA,generator,78,,111,148,174,201,225,"LNG exports ~38 (2025) -> 60 (2030) -> 110 (Mozambique, NLNG T7, GTA)"
+AUSTRALIA,generator,160,,160,150,140,130,120,"exports ~110-115, plateau then decline of legacy fields"
+AZERBAIJAN,generator,30,,36,39,40,41,41,"exports to Europe 12-13 (2024) -> 20 (Southern Gas Corridor expansion)"
+NORWAY_OFFSHORE,generator,125,,122,105,90,80,70,"plateau to 2030 then decline (Norwegian Offshore Directorate outlook)"
+EUROPE_OTHER,generator,85,,75,65,55,45,38,"UK, Netherlands, Romania, Ukraine etc. indigenous production, declining"
+LATAM_CONV,generator,145,,155,170,185,200,212,"South & Central America ex-Mexico production (Argentina, Brazil, Trinidad, Venezuela, Bolivia, Peru, Colombia)"
+SEA_DOM,generator,220,,225,225,220,215,210,"Malaysia, Indonesia, Thailand, Brunei etc.; roughly flat"
+CAN_WEST_USA,link,80,,80,80,80,80,80,"Canada->US pipeline held at ~2024 gross level"
+IRAN_CHINA,link,0,,0,0,0,0,0,"no export infrastructure to China; sanctions"
+IRAN_SOUTH_ASIA,link,0,,0,0,0,0,0,"no pipeline to South Asia; sanctions"
+NORTH_AFRICA_LATIN_AMERICA,link,3,,3,3,3,3,3,"occasional cargoes only"
+SUBSAHARAN_LATIN_AMERICA,link,3,,3,3,3,3,3,"occasional cargoes only"
+TURKMENISTAN_CHINA,link,45,,50,55,60,65,65,"Central Asia-China lines A-C ~43 delivered in 2024; gradual growth"
+RUSSIA_EUROPE,link,35,,20,20,20,20,20,"TurkStream to EU ends with the 2027 ban; Belarus and non-EU Balkans remain"
+RUSSIA_NORTHEAST_ASIA,link,15,,15,15,15,15,15,"Sakhalin-2 / Yamal volumes to Japan, Korea; Arctic LNG 2 sanctioned"
+RUSSIA_EUROPE_LNG,link,20,,0,0,0,0,0,"EU ban on Russian LNG from 2027"
+SEA_DOM_NORTHEAST_ASIA,link,30,,25,18,12,8,5,"Malaysia/Indonesia/Brunei LNG to Japan, Korea, Taiwan; declining"
+SEA_DOM_CHINA,link,20,,16,12,8,5,3,"Malaysia/Indonesia LNG + Myanmar pipeline to China; declining"
+MIDDLE_EAST_NORTHEAST_ASIA,link,60,,60,60,60,60,60,"Oman/UAE LNG route to Japan, Korea (shipping capacity not binding)"

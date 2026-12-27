@@ -46,6 +46,7 @@ python run_esl.py            # sovereignty counterfactual -> esl_results.csv
 python run_carbonsweep.py    # carbon-price axis -> carbon_sweep.csv
 python run_experiments.py    # validation, scenarios, uncertainty, sensitivity, policy
 python run_market_modes.py   # contract floors vs pure least-cost
+python run_hormuz_sensitivity.py  # prolonged Hormuz closure variant (optional)
 ```
 
 Then regenerate the remaining figures:

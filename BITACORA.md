@@ -1044,3 +1044,26 @@ cover_letter.md, README.md, CALIBRATION_NOTES.md updated; latex/ rebuilt.
 OPEN: verify IEA figures/titles; verify 2050 + outlook + contract inputs; optional prolonged-
 Hormuz sensitivity; neither .tex compiled here (check in Overleaf); Zenodo/GitHub release
 needs updating to this version (DOI in the paper points to v1.0.1).
+
+---
+## cont.36 — Pre-submission checks 1-5 (2026-12-27)
+1. IEA: titles confirmed (Global Gas Security Review 2026, published 3 Nov 2026; Gas Market
+   Report Q2-2026). Q2 exec. summary: "loss ... of almost 20% of global LNG supply"; ~120 bcm
+   cumulative loss 2026-30; repair period assumed four years. The 17% (Trains 4 and 6) is a
+   QatarEnergy statement (OGJ/Rigzone, Dec 2026: 3-year repair, back mid/end-2029; NFE train 1 in
+   1H 2027; NFS/NFW delayed, 142 mtpa ~2031). Text says "about a sixth".
+2. Logit figure regenerated (src/logit_switching.py) without "threshold/wall" wording; SI reframed.
+3. ESL_improved_base: on-plot titles replaced by panel letters (run_experiments._plot_base);
+   figure regenerated from the official CSVs.
+4. New release v.1.0.2, DOI 10.5281/zenodo.25699879 -> manuscript, SI, cover letter. NOTE: the
+   release predates items 2, 3, 5 (plot scripts, run_hormuz_sensitivity.py, variant CSVs) ->
+   one more release needed at submission; update DOI again.
+5. Input checks: model global demand +8% (2035), +22% (2050, ~5,050 BCM) vs IEA WEO-2025 CPS
+   5,600 bcm in 2050 (bib: iea_weo2025). Qatar 2030 (218) somewhat high given delays; tested
+   instead of changed: data/supply_outlook_hormuz.csv + contracts_hormuz.csv
+   (Qatar 60 in 2027, 200 in 2030, floors cut), run_hormuz_sensitivity.py. Sandbox: cumulative
+   ESL 14.3/26.9/40.1/58.9 vs baseline 14.2/27.0/40.1/58.9 ($0/11/21/42) -> no effect; SI
+   paragraph added (numbers to be confirmed by IGK's Gurobi run of the script, ~5 min).
+   US LNG capacity inputs (LIQ_TOTAL 320 in 2030) consistent with EIA AEO2026 27.7 Bcf/d
+   (~286 BCM) to ~38 Bcf/d by 2031; modelled US LNG exports (~200 BCM) are conservative.
+   Contract floors not individually verified against GIIGNL (no access) - still approximations.

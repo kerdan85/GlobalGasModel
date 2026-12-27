@@ -1,0 +1,47 @@
+Route,2025,2027,2030,2035,2040,2045,2050,Basis
+# 2050 column: continuation of the 2040-45 trend (contracts: continued roll-off) --
+# placeholder to be verified against published outlooks.
+# SENSITIVITY VARIANT (run_hormuz_sensitivity.py): Qatari floors cut to force-majeure levels in
+# 2027 and slightly reduced in 2030. Otherwise identical.
+# Used only when CALIBRATION = "revised" and MARKET_MODE = "contracts" (src/config.py).
+# Minimum annual flows (BCM/yr) on established routes, used only when
+# MARKET_MODE = "contracts". 2025 floors ~ the long-term-contracted share of observed
+# 2024-25 trade (about 65% of LNG trade is term-contracted; pipelines ~80%); later
+# years follow legacy-contract expiry plus contracts already signed. Approximate values
+# compiled from public trade statistics and contract announcements -- verify before
+# publication.
+US_LNG_EUROPE,40,,45,40,30,20,12,"observed ~65 (53% of US LNG, EIA 2024); term SPAs + EU-US purchase commitments"
+US_LNG_NORTHEAST_ASIA,17,,25,32,40,45,45,"Japan/Korea/Taiwan SPAs (EIA: Japan, Korea ~0.8 Bcf/d each)"
+US_LNG_SOUTH_ASIA,5,,6,6,5,4,3,"India (GAIL etc.) term volumes; observed ~8"
+US_LNG_CHINA,0,,8,12,12,8,5,"Chinese SPAs signed for 2026+; zero in 2025 under tariffs"
+US_LNG_SOUTHEAST_ASIA,2,,3,3,3,2,2,"Thailand, Singapore, Philippines"
+US_LNG_LATIN_AMERICA,5,,5,5,4,3,2,"observed ~9-10 ex-Mexico"
+QATAR_EUROPE,15,2,20,22,20,18,16,"observed ~18; 27-year NFE contracts (Germany, France, Netherlands, Italy)"
+QATAR_CHINA,18,3,23,26,24,22,20,"observed ~25; Sinopec/CNPC 27-year NFE contracts + legacy"
+QATAR_SOUTH_ASIA,22,3,23,20,18,18,12,"observed ~30; Petronet to 2048, Pakistan to early 2030s, Bangladesh"
+QATAR_NORTHEAST_ASIA,16,2,14,14,13,12,10,"observed ~24; KOGAS, CPC, JERA"
+QATAR_SOUTHEAST_ASIA,4,0,3,3,2,2,2,"Thailand, Singapore"
+AUSTRALIA_NORTHEAST_ASIA,45,,38,28,20,12,6,"observed ~62; legacy Japan/Korea/Taiwan contracts expiring through the 2030s"
+AUSTRALIA_CHINA,26,,24,18,12,8,4,"observed ~35; CNOOC, Sinopec, PetroChina offtake"
+AUSTRALIA_SOUTHEAST_ASIA,4,,4,3,2,2,1,"observed ~8"
+AUSTRALIA_SOUTH_ASIA,2,,2,2,1,1,0,"Petronet-Gorgon"
+MIDDLE_EAST_NORTHEAST_ASIA,6,,10,10,8,6,4,"Oman, UAE term sales to Japan/Korea"
+MIDDLE_EAST_SOUTH_ASIA,4,,8,8,7,6,5,"ADNOC/Oman term sales to India"
+MIDDLE_EAST_CHINA,3,,6,6,5,4,3,"ADNOC/Oman term sales to China"
+MIDDLE_EAST_SOUTHEAST_ASIA,1,,2,2,2,1,1,"Thailand etc."
+SUBSAHARAN_EUROPE,10,,12,12,10,8,6,"Nigeria, Angola etc.; observed ~15"
+SUBSAHARAN_CHINA,2,,5,8,8,6,5,"Mozambique/Nigeria offtake"
+SUBSAHARAN_SOUTH_ASIA,3,,5,6,6,5,4,"Nigeria/Mozambique to India"
+SUBSAHARAN_NORTHEAST_ASIA,2,,5,8,8,6,5,"Mozambique LNG offtake (Japan, Korea)"
+NORTH_AFRICA_EUROPE,36,,34,30,26,22,18,"observed ~45; Algerian pipeline contracts with Italy/Spain"
+AZERBAIJAN_EUROPE,10,,12,12,10,8,6,"TAP long-term contracts (~10 bcm)"
+TURKMENISTAN_CHINA,36,,40,40,40,40,40,"CNPC long-term contracts"
+RUSSIA_CHINA,38,,48,48,48,48,48,"Power of Siberia 38 bcm (30-yr) + Far East route 10 bcm from 2027"
+RUSSIA_NORTHEAST_ASIA,10,,8,5,3,0,0,"Sakhalin-2 contracts expiring around 2030"
+RUSSIA_EUROPE,30,,18,18,18,18,18,"Belarus and non-EU Balkans; EU pipeline ban from late 2027"
+RUSSIA_EUROPE_LNG,14,,0,0,0,0,0,"EU ban from 2027"
+SEA_DOM_NORTHEAST_ASIA,22,,16,10,6,3,1,"Malaysia/Indonesia/Brunei term contracts"
+SEA_DOM_CHINA,14,,10,7,4,2,1,"Malaysia/Indonesia term contracts + Myanmar pipeline"
+CAN_WEST_NORTHEAST_ASIA,2,,7,12,16,20,20,"LNG Canada equity offtake"
+CAN_WEST_CHINA,1,,4,7,10,12,12,"LNG Canada equity offtake (PetroChina)"
+CAN_WEST_SOUTHEAST_ASIA,0,,3,4,6,8,8,"LNG Canada equity offtake (Petronas)"

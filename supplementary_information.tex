@@ -253,7 +253,13 @@ policy-determined are also set explicitly: Russian pipeline gas to the European
 Union ends with the 2027 ban (a residual 20~BCM serves Belarus and the non-EU
 Balkans), Russian LNG to Europe is zero from 2030, and Iran has no export route
 to China or South Asia. Values for 2050 continue the 2040--45 trend. All values
-are approximate.
+are approximate. As a check on the demand side, global gas demand in the model
+rises by 8\% between 2025 and 2035 and by 22\% by 2050 (to $\sim$5{,}050~BCM),
+below the 5{,}600~bcm that the IEA Current Policies Scenario reaches in 2050
+\citep{iea_weo2025}. On the supply side, the IEA assumes about four years to
+repair the damaged Qatari trains and a delayed North Field East start-up
+\citep{iea_gmr2026q2}; because the timing of the Qatari recovery is uncertain we
+test a prolonged-closure variant (Section~\ref{si:threshold}).
 
 \begin{table}[H]\centering
 \caption{Supply-capacity paths (BCM~yr\textsuperscript{-1}) for the generators
@@ -523,6 +529,16 @@ Carbon price (\$/tCO\textsubscript{2}) & Coal only & Lifecycle-complete \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Prolonged Hormuz closure.} The baseline assumes Qatari supply is
+largely restored by 2027. In a variant the strait stays largely closed through
+2027 (Qatari output 60 instead of 136~BCM, export floors cut to force-majeure
+levels) and the recovery and expansion are delayed (200 instead of 218~BCM in
+2030; \texttt{run\_hormuz\_sensitivity.py}). Cumulative leakage is unchanged:
+14.3\% against 14.2\% with no carbon price, and 26.9, 40.1 and 58.9\% against
+27.0, 40.1 and 58.9\% at \$11, \$21 and \$42 per tonne. The timing of the Qatari
+recovery affects the early years, when little gas is displaced, and so has no
+material bearing on the result.
 
 % ---------------------------------------------------------------
 \section{Scenario matrix and response surface}\label{si:scenario}
@@ -929,7 +945,7 @@ and the EIA/ARI world shale assessment \citep{EIA_ARI2013}. Model code
 (PyPSA), scenario definitions, the ESL and sweep drivers, and all
 plotting scripts are available at
 \texttt{https://github.com/kerdan85/GlobalGasModel} and archived at
-\texttt{https://doi.org/10.5281/zenodo.24039785}. Calibration sources
+\texttt{https://doi.org/10.5281/zenodo.25699879}. Calibration sources
 and assumptions are documented in \texttt{CALIBRATION\_NOTES.md}.
 
 \bibliographystyle{plainnat}
