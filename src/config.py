@@ -2,7 +2,17 @@
 # config.py
 # ==========================================================
 
-YEARS = [2025, 2030, 2035, 2040, 2045]
+# Model years. Inputs are tabulated at anchor years and interpolated
+# (src/yeartab.py), so any years can be solved. The first-draft horizon was
+# [2025, 2030, 2035, 2040, 2045].
+YEARS = [2025, 2030, 2035, 2040, 2045, 2050]
+# Years solved for the leakage counterfactual (reference vs sovereignty).
+# Leakage in any single year is sensitive to which discrete market tips, so
+# the counterfactual is solved every second year and leakage is reported as the
+# CUMULATIVE share  integral(leaked) / integral(displaced)  over them, which is
+# stable to the choice of years (annual and biennial grids agree within ~2 pp;
+# five-year snapshots do not).
+ESL_YEARS = list(range(2025, 2050, 2)) + [2050]
 
 # Preferred solver, with an open fallback. If Gurobi isn't
 # licensed/installed, solve.py automatically uses HiGHS
@@ -34,6 +44,20 @@ AVG_REGAS_BCM = 7.0     # avg regasification (import) terminal size
 #   "reference"   = Mexico keeps importing US gas (no shale build-out).
 # The ESL driver runs BOTH and compares.
 SCENARIO = "sovereignty"
+
+# Input calibration:
+#   "paper_v1" = inputs as used for the first manuscript draft (generic supply
+#                growth; reproduces outputs/esl_results.csv of that draft).
+#   "revised"  = corrected supply inputs from data/supply_outlook.csv (existing
+#                Latin American and European production, observed export capacity
+#                for the Gulf, Sub-Saharan Africa, Iran, etc.).
+CALIBRATION = "revised"
+
+# Market structure (only used with CALIBRATION = "revised"):
+#   "leastcost" = pure least-cost benchmark, no contract floors.
+#   "contracts" = minimum flows on established routes (data/contracts.csv):
+#                 long-term contracts and geopolitical constraints.
+MARKET_MODE = "contracts"
 
 # US gas cost advantage (Henry Hub). US is the low-cost global swing
 # supplier, so freed gas can compete in export markets.
@@ -224,7 +248,7 @@ SCENARIO_AXES = {
 # --- Tier 2b: parameter uncertainty (Monte Carlo / tornado) ---
 # (param_name, low, central, high) used by src/uncertainty.py.
 UNCERTAINTY_PARAMS = [
-    ("us_gas_cost",    2.0, 2.5, 3.2),
+    ("us_gas_cost",    2.0, 2.3, 3.2),   # centre = baseline tranche-0 cost
     ("coal_parity",    5.5, 6.5, 7.5),
     ("us_lng_capital", 0.3, 0.5, 0.8),
     ("methane_rate",   1.5, 2.5, 3.7),
@@ -232,8 +256,6 @@ UNCERTAINTY_PARAMS = [
     ("us_supply_scale",0.85, 1.0, 1.3),
 ]
 N_MONTECARLO = 200             # samples for the Monte Carlo ESL distribution
-                              # (TEMPORARY preview value; restore to 200 for the
-                              #  final paper run to get a stable median/spread)
 
 MARKETS = [
     "USA",

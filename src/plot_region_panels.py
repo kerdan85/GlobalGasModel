@@ -7,10 +7,10 @@
 # NetExports, ...). Three publication-style panels:
 #
 #   1. demand_small_multiples() -- a grid of per-region gas-demand
-#      trajectories 2025-2045 (who grows, who shrinks).
+#      trajectories 2025-2050 (who grows, who shrinks).
 #   2. supply_demand_panels()   -- per region: production (area) vs
 #      demand (line), so importer/producer status is visible at a glance.
-#   3. net_trade_dumbbell()     -- net exports 2025 vs 2045 by region,
+#   3. net_trade_dumbbell()     -- net exports 2025 vs 2050 by region,
 #      showing who deepens import dependence (Mexico) and who ramps
 #      exports (US) -- the paper's core reallocation in one chart.
 #
@@ -22,7 +22,10 @@ import glob
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from src._nature_style import apply_nature_style
+apply_nature_style()
 import pandas as pd
+from src.config import YEARS
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _OUT = os.path.join(_ROOT, "outputs")
@@ -44,8 +47,10 @@ NAVY, RED, GREY, LIGHT = "#1f3b57", "#b2222a", "#8a8a8a", "#c9d6e2"
 def load_balance():
     """Concatenate per-year regional_balance files (ignore OneDrive
     '-MacBook Pro' conflict copies); fall back to the master file."""
-    files = [f for f in glob.glob(os.path.join(_OUT, "regional_balance_20*.csv"))
-             if "MacBook" not in f]
+    # only the current model years: older runs (other horizons) may have left
+    # their per-year files in outputs/
+    files = [f for f in (os.path.join(_OUT, f"regional_balance_{y}.csv") for y in YEARS)
+             if os.path.exists(f)]
     if files:
         df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
     else:
@@ -84,11 +89,11 @@ def demand_small_multiples():
         ax.annotate(f"{peak:.0f}", (d.Year.iloc[-1], peak), fontsize=7,
                     color=col, ha="right", va="bottom")
         ax.set_ylim(0, d.Demand.max() * 1.25)
-        ax.set_xticks([2025, 2035, 2045])
+        ax.set_xticks([YEARS[0], YEARS[len(YEARS) // 2], YEARS[-1]])
         _theme(ax)
     for j in range(n, len(axes)):
         axes[j].set_visible(False)
-    fig.suptitle("Gas demand by region, 2025--2045 (BCM per year)",
+    fig.suptitle("Gas demand by region, 2025--2050 (BCM per year)",
                  x=0.01, ha="left", fontsize=13, fontweight="bold")
     fig.supylabel("Demand (BCM yr$^{-1}$)", fontsize=10)
     fig.text(0.99, 0.005, "Panels share time axis; y-axis scaled per region "
@@ -96,7 +101,6 @@ def demand_small_multiples():
              ha="right", fontsize=7, color="#777")
     plt.tight_layout(rect=[0.02, 0.02, 1, 0.96])
     plt.savefig(os.path.join(_FIG, "Region_demand_panels.png"), dpi=300)
-    plt.savefig(os.path.join(_FIG, "Region_demand_panels.pdf"))
     plt.close(fig)
 
 
@@ -120,21 +124,20 @@ def supply_demand_panels():
                      fontweight="bold" if focus else "normal",
                      color=RED if focus else "black")
         top = max(d.Production.max(), d.Demand.max()) * 1.2
-        ax.set_ylim(0, top); ax.set_xticks([2025, 2035, 2045]); _theme(ax)
+        ax.set_ylim(0, top); ax.set_xticks([YEARS[0], YEARS[len(YEARS) // 2], YEARS[-1]]); _theme(ax)
         if focus:
             for s in ("left", "bottom"):
                 ax.spines[s].set_color(RED); ax.spines[s].set_linewidth(1.3)
     for j in range(n, len(axes)):
         axes[j].set_visible(False)
     axes[0].legend(fontsize=7, loc="upper left", frameon=False)
-    fig.suptitle("Production versus demand by region, 2025--2045",
+    fig.suptitle("Production versus demand by region, 2025--2050",
                  x=0.01, ha="left", fontsize=13, fontweight="bold")
     fig.text(0.99, 0.005, "Filled = production; line = demand. A gap below the "
              "line is met by imports; above, by exports. US/Mexico highlighted.",
              ha="right", fontsize=7, color="#777")
     plt.tight_layout(rect=[0.01, 0.02, 1, 0.96])
     plt.savefig(os.path.join(_FIG, "Region_supply_demand_panels.png"), dpi=300)
-    plt.savefig(os.path.join(_FIG, "Region_supply_demand_panels.pdf"))
     plt.close(fig)
 
 
@@ -173,7 +176,6 @@ def net_trade_dumbbell():
     ax.grid(axis="x", alpha=0.25)
     plt.tight_layout()
     plt.savefig(os.path.join(_FIG, "Region_net_trade_dumbbell.png"), dpi=300)
-    plt.savefig(os.path.join(_FIG, "Region_net_trade_dumbbell.pdf"))
     plt.close(fig)
 
 
@@ -199,7 +201,7 @@ def _region_balance(ax, d, region, show_legend=False, base=10):
     ax.set_title(PRETTY.get(region, region), fontsize=9,
                  fontweight="bold" if focus else "normal",
                  color=RED if focus else "black")
-    ax.set_xticks([2025, 2035, 2045])
+    ax.set_xticks([YEARS[0], YEARS[len(YEARS) // 2], YEARS[-1]])
     top = max((prod + imp + back).max(), d.Demand.max()) * 1.18
     ax.set_ylim(0, top)
     _theme(ax, base)
@@ -237,7 +239,7 @@ def region_balance_grid():
     else:
         fig.legend(h, l, loc="lower left", bbox_to_anchor=(0.03, 0.0), ncol=4,
                    fontsize=9, frameon=False)
-    fig.suptitle("Gas balance by region, 2025--2045: supply composition versus demand",
+    fig.suptitle("Gas balance by region, 2025--2050: supply composition versus demand",
                  x=0.01, ha="left", fontsize=13, fontweight="bold")
     fig.supylabel("BCM yr$^{-1}$", fontsize=10)
     fig.text(0.99, 0.005, "Bars: domestic production + imports + coal/backstop "
@@ -245,7 +247,6 @@ def region_balance_grid():
              "US/Mexico highlighted.", ha="right", fontsize=7, color="#777")
     plt.tight_layout(rect=[0.02, 0.02, 1, 0.96])
     plt.savefig(os.path.join(_FIG, "Region_balance_grid.png"), dpi=300)
-    plt.savefig(os.path.join(_FIG, "Region_balance_grid.pdf"))
     plt.close(fig)
 
 
@@ -293,7 +294,7 @@ def emissions_grid():
         ax.set_title(PRETTY.get(reg, reg), fontsize=9,
                      fontweight="bold" if focus else "normal",
                      color=RED if focus else "black")
-        ax.set_xticks([2025, 2035, 2045]); _theme(ax)
+        ax.set_xticks([YEARS[0], YEARS[len(YEARS) // 2], YEARS[-1]]); _theme(ax)
         ax.set_ylim(0, d.Emissions_GWP20_Mt.max() * 1.2 + 1)
     # bottom-left empty slots host the legend, clear of every panel
     for j in range(lrs, lrs + empties):
@@ -306,7 +307,7 @@ def emissions_grid():
     else:
         fig.legend(h, l, loc="lower left", bbox_to_anchor=(0.03, 0.0), ncol=2,
                    fontsize=9, frameon=False)
-    fig.suptitle("Lifecycle GHG emissions by region, 2025--2045 (PyPSA $\\times$ Brightway)",
+    fig.suptitle("Lifecycle GHG emissions by region, 2025--2050 (PyPSA $\\times$ Brightway)",
                  x=0.01, ha="left", fontsize=13, fontweight="bold")
     fig.supylabel("Mt CO$_2$e yr$^{-1}$", fontsize=10)
     fig.text(0.99, 0.005, "ecoinvent-based lifecycle emissions from modelled dispatch; "
@@ -314,13 +315,12 @@ def emissions_grid():
              ha="right", fontsize=7, color="#777")
     plt.tight_layout(rect=[0.02, 0.02, 1, 0.96])
     plt.savefig(os.path.join(_FIG, "Region_emissions_panels.png"), dpi=300)
-    plt.savefig(os.path.join(_FIG, "Region_emissions_panels.pdf"))
     plt.close(fig)
 
 
 # ----------------------------------------------------------
 # Per-region RESERVE depletion (from outputs/reserves_depletion.csv):
-# % of the resource base consumed 2025-2045, conventional vs unconventional,
+# % of the resource base consumed 2025-2050, conventional vs unconventional,
 # with regions "under pressure" flagged.
 # ----------------------------------------------------------
 def reserves_grid():
@@ -353,7 +353,7 @@ def reserves_grid():
         ax.set_ylim(0, max(120, max(vals) * 1.15 if vals else 120)); _theme(ax)
     for j in range(n, len(axes)):
         axes[j].set_visible(False)
-    fig.suptitle("Resource depletion by region: \\% of gas resource consumed 2025--2045",
+    fig.suptitle("Resource depletion by region: \\% of gas resource consumed 2025--2050",
                  x=0.01, ha="left", fontsize=13, fontweight="bold")
     fig.supylabel("\\% consumed", fontsize=10)
     fig.text(0.99, 0.005, "Bars: conventional (Conv) and unconventional (Unco) resource "
@@ -361,7 +361,6 @@ def reserves_grid():
              ha="right", fontsize=7, color="#777")
     plt.tight_layout(rect=[0.02, 0.02, 1, 0.96])
     plt.savefig(os.path.join(_FIG, "Region_reserves_panels.png"), dpi=300)
-    plt.savefig(os.path.join(_FIG, "Region_reserves_panels.pdf"))
     plt.close(fig)
 
 

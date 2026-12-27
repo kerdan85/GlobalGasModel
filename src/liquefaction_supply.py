@@ -45,7 +45,7 @@
 # N_LIQ_STEPS fine steps approximates a smooth convex curve, so the US-LNG
 # export response to the reliability premium is continuous -- removing the
 # tranche-edge jumps that made ESL bimodal.
-LIQ_TOTAL = {2025: 150, 2030: 320, 2035: 470, 2040: 580, 2045: 680}
+LIQ_TOTAL = {2025: 150, 2030: 320, 2035: 470, 2040: 580, 2045: 680, 2050: 740}
 LIQ_XMAX = 680.0                 # cumulative capacity at the top of the curve
 LIQ_CMIN, LIQ_CMAX = 2.0, 5.0    # tolling at bottom / top of the curve
 N_LIQ_STEPS = 14                 # fine steps approximating a smooth curve
@@ -62,7 +62,8 @@ def add_liquefaction_curve(n, year):
     if "USA_US_LNG" in n.links.index:
         n.remove("Link", "USA_US_LNG")
 
-    total = float(LIQ_TOTAL.get(year, 0.0))
+    from src.yeartab import dict_value
+    total = float(dict_value(LIQ_TOTAL, year))
     if total <= 0:
         return n
     step = total / N_LIQ_STEPS

@@ -7,6 +7,8 @@ import os
 import pypsa
 import pandas as pd
 
+from src.yeartab import row_value
+
 from src.config import (US_GAS_COST, US_PRODUCERS, COAL_PARITY, COAL_PARITY_SPREAD,
                         US_LNG_ENDOGENOUS, US_LNG_CAPITAL,
                         USE_DEPLETION_CURVE)
@@ -121,7 +123,7 @@ def build_network(year, coalswitch_override=None):
             row["Node"],
             bus=row["Node"],
             carrier="gas",
-            p_set=row[year_column],
+            p_set=row_value(row, year),
         )
 
     # ------------------------------------------------------
@@ -137,7 +139,7 @@ def build_network(year, coalswitch_override=None):
         nsub = len(spread)
         for _, row in coal.iterrows():
             reg = row["Region"]
-            dc = float(row[year_column]) if year_column in coal.columns else 0.0
+            dc = row_value(row, year)
             if reg not in n.buses.index or dc <= 0:
                 continue
 

@@ -75,10 +75,10 @@ emissions to mid-century}
 \textbf{Part~I --- Model details} (Sections~\ref{si:regions}--\ref{si:coupling-fwd})
 documents the regions and their country composition, the supply curves and
 convex reformulation, the locked parameters, and the PyPSA\,$\times$\,Brightway
-emissions coupling. \textbf{Part~II --- Data, validation and results}
+emissions coupling, together with the supply outlook, contract floors and the definition of the reference case (Section~\ref{si:calib}). \textbf{Part~II --- Data, validation and results}
 (Sections~\ref{si:market}--\ref{si:emissions}) presents the descriptive market
 context benchmarked against the Global Gas Report~2025 \citep{ggr2025}, the
-out-of-sample back-cast, and the full set of threshold, scenario, uncertainty,
+out-of-sample back-cast, and the full set of leakage-response, scenario, uncertainty,
 regional and emissions results referenced in the main text.
 
 \begin{center}\rule{0.6\linewidth}{0.4pt}\\[2pt]
@@ -204,8 +204,9 @@ in detail for the Chinese power sector \citep{Qin2017}.
 \paragraph{Price-elastic demand.} Regional demand responds to the delivered
 price around a reference point (\texttt{DEMAND\_REF\_PRICE}), with a modest
 elasticity in the range reported by meta-analyses of energy demand
-\citep{Labandeira2017}; this is the channel through which costlier Mexican
-shale curtails part of domestic gas use.
+\citep{Labandeira2017}; this is the channel through which lower delivered
+prices abroad induce additional gas demand, and through which costlier Mexican
+shale slightly curtails domestic gas use.
 
 \paragraph{Convexity.} To remove the corner solutions of a pure linear
 program---under which the leaked volume can jump discontinuously between
@@ -231,10 +232,70 @@ Coal-parity (central)                    & \texttt{COAL\_PARITY}    & 6.5 \$/MMB
 Reliability premium (central)            & $\rho$                   & 1.0 \$/MMBtu (0--2.5) \\
 Carbon price sweep                       & $\tau$                   & \$0--42/tCO\textsubscript{2} \\
 Quadratic convexity slope                & \texttt{QUADRATIC\_SLOPE}& 0.8 \$/MMBtu \\
-US export-capacity axis                  & \texttt{us\_supply\_scale}& 0.7--1.3 (central 1.0) \\
+US supply-capacity axis                  & \texttt{us\_supply\_scale}& 0.85--1.3 (central 1.0) \\
+Mexican shale all-in cost                & marginal $+$ capital     & 4 $+$ 2 \$/MMBtu \\
+Horizon; counterfactual resolution       & \texttt{ESL\_YEARS}      & 2025--2050; every 2 years \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+% ---------------------------------------------------------------
+\section{Supply outlook, contracts and the reference case}\label{si:calib}
+
+\paragraph{Supply outlook.} Forward capacity of exporters and of regions whose
+output is set outside the optimisation follows explicit paths
+(\texttt{data/supply\_outlook.csv}; Table~\ref{tab:outlook}), set as model
+regional demand plus observed 2024--25 net exports in 2025 and sanctioned or
+announced capacity thereafter. A 2027 anchor carries the Qatari capacity lost in
+the March 2026 closure of the Strait of Hormuz \citep{iea_gsr2026}; later Qatari
+values assume recovery and the North Field expansions. Route capacities that are
+policy-determined are also set explicitly: Russian pipeline gas to the European
+Union ends with the 2027 ban (a residual 20~BCM serves Belarus and the non-EU
+Balkans), Russian LNG to Europe is zero from 2030, and Iran has no export route
+to China or South Asia. Values for 2050 continue the 2040--45 trend. All values
+are approximate.
+
+\begin{table}[H]\centering
+\caption{Supply-capacity paths (BCM~yr\textsuperscript{-1}) for the generators
+set explicitly (\texttt{data/supply\_outlook.csv}). Intermediate years are
+linearly interpolated.}\label{tab:outlook}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Region / producer & 2025 & 2027 & 2030 & 2035 & 2040 & 2045 & 2050 \\
+\midrule
+Qatar                       & 150 & 136 & 218 & 243 & 246 & 249 & 252 \\
+Other Gulf (Oman, UAE etc.) & 313 &     & 348 & 365 & 385 & 400 & 415 \\
+North Africa                & 175 &     & 183 & 187 & 192 & 198 & 203 \\
+Sub-Saharan Africa          & 78  &     & 111 & 148 & 174 & 201 & 225 \\
+Australia                   & 160 &     & 160 & 150 & 140 & 130 & 120 \\
+Azerbaijan                  & 30  &     & 36  & 39  & 40  & 41  & 41 \\
+Norway                      & 125 &     & 122 & 105 & 90  & 80  & 70 \\
+Other Europe                & 85  &     & 75  & 65  & 55  & 45  & 38 \\
+Latin America (conventional)& 145 &     & 155 & 170 & 185 & 200 & 212 \\
+Southeast Asia              & 220 &     & 225 & 225 & 220 & 215 & 210 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Contracts.} Established trade relationships are represented as
+minimum annual flows on 35 routes (\texttt{data/contracts.csv}). The 2025 floors
+approximate the term-contracted share of observed 2024--25 trade; later years
+follow the expiry of legacy contracts and contracts already signed (for example
+US LNG to Northeast Asia rising from 17 to 45~BCM, US LNG to Europe declining
+from 40 to 12~BCM, and Australian LNG to Northeast Asia from 45 to 6~BCM by
+2050). Removing all floors gives the least-cost benchmark of
+Table~\ref{tab:response}.
+
+\paragraph{Reference and sovereignty cases.} In the reference case the
+US$\rightarrow$Mexico pipeline is not capacity-constrained, so Mexican imports
+follow demand (64~BCM in 2025 to 88~BCM in 2050) and Mexican shale is negligible.
+In the sovereignty case the pipeline is phased to zero by 2045 and Mexican shale
+is available at an all-in cost of $\sim$6--7 (marginal cost 4 plus a capital
+adder of 2, model \$/MMBtu-equivalent). Mexican output rises from 26 to
+125~BCM; the Mexican price rises from $\sim$4.1 to $\sim$6.9 against a US price
+of $\sim$4.1, a sovereignty premium of 2.2--2.9 from 2030; and Mexican demand
+falls by $\sim$1~BCM per year. Leakage is invariant to the Mexican shale cost
+(Section~\ref{si:scenario}).
 
 % ---------------------------------------------------------------
 \section{Emissions coupling framework (overview)}\label{si:coupling-fwd}
@@ -266,15 +327,15 @@ observed 2024--25 gas market as reported in the Global Gas Report~2025
 solved outputs; the report is used only as an external yardstick.
 
 \paragraph{Regional demand.} Modelled gas demand diverges across regions over
-2025--2045 (Fig.~\ref{fig:ggr-demand}): Asian demand---led by China---rises
+2025--2050 (Fig.~\ref{fig:ggr-demand}): Asian demand---led by China---rises
 steeply while European demand declines, the same structural pattern the report
 documents for the observed market. This is the demand backdrop against which US
 gas competes for the marginal Asian buyer.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.82\linewidth]{outputs/figures/GGR_G2_regional_demand.png}
-\caption{Modelled regional gas demand, 2025--2045 (BCM per year). The seven
-largest 2045 markets are shown individually; remaining regions are aggregated.
+\caption{Modelled regional gas demand, 2025--2050 (BCM per year). The seven
+largest end-of-horizon markets are shown individually; remaining regions are aggregated.
 China overtakes as the principal growth market while Europe contracts,
 consistent with the demand trajectories in the Global Gas Report~2025
 \citep{ggr2025}.}\label{fig:ggr-demand}
@@ -282,15 +343,14 @@ consistent with the demand trajectories in the Global Gas Report~2025
 
 \paragraph{Net trade balance.} The solved 2025 net-trade ranking
 (Fig.~\ref{fig:ggr-trade}) reproduces the observed structure of the global gas
-market: the United States, Russia, Qatar, Australia and the Gulf as the leading
+market: the United States, Russia, Australia, Qatar and Canada as the leading
 net exporters, and Europe, China and Northeast Asia as the largest net
 importers. Mexico appears as a major net importer at $\sim$64~BCM, closely
 matching its observed 68~BCM and fourth-place global ranking \citep{ggr2025};
 this correspondence is the empirical anchor for treating Mexico as the
-sovereignty test case. China's modelled net import is larger than the reported
-figure because the model routes its coal-to-gas switchable demand through gas,
-an intentional feature of the leakage experiment rather than a demand forecast
-(Section~\ref{si:validation}).
+sovereignty test case. China's modelled net import ($\sim$212~BCM) is somewhat
+above the reported figure because part of its coal-to-gas switchable demand is
+served by gas at 2025 prices (Section~\ref{si:validation}).
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.8\linewidth]{outputs/figures/GGR_G3_net_trade_ranking.png}
@@ -303,10 +363,10 @@ modelled $\sim$64~BCM net import tracks the observed 68~BCM
 
 \paragraph{The export-arbitrage margin.} The US step supply curve
 (Fig.~\ref{fig:ggr-supply}) sets how much US gas can reach Asia below the
-coal-parity wall---the headroom that the \texttt{us\_supply\_scale} axis sweeps.
-Only the low-cost tranches clear the wall once the LNG chain is added; the
-high-cost tranches form the price ceiling that keeps leakage near zero under
-present-day prices. This is the supply-side counterpart to the delivered-to-Asia
+central coal-parity price---the headroom that the \texttt{us\_supply\_scale}
+axis sweeps. Only the low-cost tranches clear it once the LNG chain is added;
+the high-cost tranches form the price ceiling that keeps most of the freed gas
+unproduced under present-day prices. This is the supply-side counterpart to the delivered-to-Asia
 merit-order figure in the main text.
 
 \begin{figure}[H]\centering
@@ -314,8 +374,7 @@ merit-order figure in the main text.
 \caption{US wellhead step supply curve (BCM per year). Tranches below the
 dashed line clear the coal-parity price once liquefaction, capital and shipping
 are added and are therefore exportable into the coal-to-gas channel; the gold
-band shows the \texttt{us\_supply\_scale} sweep (0.85--1.3) that defines the
-conditional leakage range.}\label{fig:ggr-supply}
+band shows the \texttt{us\_supply\_scale} sweep (0.85--1.3).}\label{fig:ggr-supply}
 \end{figure}
 
 % ---------------------------------------------------------------
@@ -330,93 +389,159 @@ statistical energy reviews and agency outlooks \citep{EI2024, iea_weo2024} and,
 for the emissions cross-checks, from standardised historical inventories
 \citep{Hoesly2018}. For the
 back-cast the forward-looking constructs (coal-to-gas switching demand,
-elastic-demand substitution) are disabled and US liquefaction is capped at
-the historically observed export level, so importer flows and US LNG are not
-inflated by future infrastructure.
+elastic-demand substitution, contract floors and forward route capacities) are
+disabled, producer capacities are held at their 2025 values, and US liquefaction
+is capped at the historically observed export level, so importer flows and US
+LNG are not inflated by future infrastructure. The reliability premium and the
+convex supply costs are as in the forward baseline.
 
 \begin{table}[H]\centering
 \caption{Out-of-sample back-cast: modelled versus observed trade
 (BCM~yr\textsuperscript{-1}), 2018--2023. The model was calibrated to 2025
-only.}\label{tab:validation}
+only. US LNG exports are capped at the observed level and so match by
+construction; they are excluded from the error statistic quoted in the
+text.}\label{tab:validation}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
 Year & Metric & Observed & Modelled & Error (\%) \\
 \midrule
-2018 & US production        & 840  & 929  & $+11$ \\
-2018 & US LNG exports       & 28   & 28   & $0$ \\
-2018 & Norway exports       & 120  & 125  & $+4$ \\
-2018 & US$\to$Mexico pipe   & 50   & 89   & $+78$ \\
-2021 & US production        & 934  & 983  & $+5$ \\
-2021 & Norway exports       & 113  & 125  & $+11$ \\
-2023 & US production        & 1035 & 1066 & $+3$ \\
-2023 & Norway exports       & 110  & 125  & $+14$ \\
+2018 & US production        & 840  & 932  & $+11$ \\
+2018 & US$\to$Mexico pipe   & 50   & 69   & $+37$ \\
+2018 & Norway supply        & 120  & 125  & $+4$ \\
+2021 & US production        & 934  & 976  & $+4$ \\
+2021 & US$\to$Mexico pipe   & 57   & 68   & $+20$ \\
+2021 & Norway supply        & 113  & 125  & $+11$ \\
+2023 & US production        & 1035 & 1043 & $+1$ \\
+2023 & US$\to$Mexico pipe   & 62   & 68   & $+10$ \\
+2023 & Norway supply        & 110  & 125  & $+14$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The core North Atlantic supply quantities that the paper turns on are
-reproduced well out of sample (Supplementary Fig.~\ref{fig:validation}): US
-marketed production is within 3--11\% across all three back-cast years, and
-Norwegian exports within 4--14\%; US LNG exports are matched by construction
-(capped at the observed level, since liquefaction capacity is a known historical
-constraint). The
-US$\to$Mexico pipeline is matched only approximately and we treat it as stylised:
-it is over-predicted because the model routes cheap US gas to Mexico more
-aggressively than the historical contract- and infrastructure-limited flow.
-Chinese imports are deliberately excluded from the quantitative back-cast: at the
-single-region aggregation used, the one ``China'' node cannot represent the
-pipeline-versus-LNG and domestic-supply structure that shaped historical Chinese
-imports, and modelled imports over-predict the observed level by roughly a factor
-of four---so we treat China's import \emph{level} as stylised and do not read it
-quantitatively. Neither limitation affects the ESL mechanism, which depends on
-the delivered-US-LNG-versus-Asian-coal margin rather than on reproducing Chinese
-import levels; both bound the resolution at which regional import totals should
-be read.
+reproduced out of sample (Supplementary Fig.~\ref{fig:validation}): US
+marketed production is within 1--11\% across the three back-cast years and
+Norwegian supply within 4--14\%. The US$\to$Mexico pipeline is over-predicted
+by 10--37\%, the error shrinking toward the calibration year, because the model
+routes cheap US gas to Mexico more freely than the historical
+infrastructure-limited flow. Including US LNG exports (matched by construction)
+the mean absolute error is 9\%; excluding them it is 12\%. Chinese imports are
+\emph{under}-predicted, by 62\% in 2018, 28\% in 2021 and 12\% in 2023: the
+single ``China'' node cannot represent the regional pipeline-versus-LNG
+structure of the Chinese market, and producer capacities fixed at 2025 values
+overstate Chinese domestic supply in earlier years. We therefore treat China's
+import \emph{level} as approximate and do not include it in the error statistic.
+The limitation bears on the magnitude, more than the direction, of the Asian
+response on which leakage depends.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.6\linewidth]{outputs/figures/Validation_backcast.png}
 \caption{Out-of-sample back-cast: modelled versus observed inter-regional
-trade for 2018--2023. Points on the 1:1 line indicate agreement; the mean
-absolute error is reported in the panel title.}\label{fig:validation}
+trade for 2018--2023 (China excluded). Points on the 1:1 line indicate
+agreement; the mean absolute error is reported in the panel
+title.}\label{fig:validation}
 \end{figure}
 
 % ---------------------------------------------------------------
-\section{Threshold behaviour: reliability premium and carbon price}\label{si:threshold}
+\section{Leakage response: reliability premium, carbon price and market structure}\label{si:threshold}
 
-Energy Sovereignty Leakage switches on only once delivered US LNG into Asia
-falls below the coal-parity price. Two policy-salient forces move it across
-that wall, and the main-text threshold figure
-(\texttt{outputs/figures/ESL\_thresholds.png}) shows both. Supplementary
-Figure~\ref{fig:carbonsweep} isolates the carbon-price axis.
+\paragraph{Headline metric.} Energy Sovereignty Leakage is reported as the
+cumulative share over 2025--2050: gas leaked divided by gas displaced, each
+integrated over the horizon from solves every second year. The single-year
+ratio is not a robust quantity in a least-cost model---which importing market
+tips from coal to gas in a given year moves with small input changes, so
+single-year values range from zero to about a third in the central case---and
+means over a handful of five-year snapshots inherit that noise. The cumulative
+share agrees between annual and biennial resolutions to within about two
+percentage points. In the central case it is 14.2\%: 159 of 1{,}119~BCM
+displaced.
+
+\paragraph{Response to the two axes.} Table~\ref{tab:response} gives the
+cumulative share along the reliability-premium and carbon-price axes, for the
+baseline with contract floors and for the pure least-cost benchmark without
+them. Leakage rises almost linearly with a carbon price on coal, from 14\% to
+59\% at \$42 per tonne. Along the reliability-premium axis it shows no
+systematic trend up to 1.5~\$/MMBtu (14--23\% with contracts, 12--30\% without)
+and rises to $\sim$44\% at 2.5~\$/MMBtu. It is positive at a zero premium:
+leakage does not require a security premium. The two market structures agree
+closely wherever leakage is large, and differ by up to $\sim$13 percentage
+points at individual low-leakage points, in both directions; we read that
+difference as the noise level of a single case rather than as an effect of
+contracts. Contract floors shape the baseline trade pattern, not the leakage
+response.
+
+\begin{table}[H]\centering
+\caption{Cumulative Energy Sovereignty Leakage, 2025--2050 (\%), along the two
+axes, with contract floors (baseline) and under pure least-cost trade
+(\texttt{run\_market\_modes.py}).}\label{tab:response}
+\begin{tabular}{@{}rrr@{\hspace{2.5em}}rrr@{}}
+\toprule
+Carbon price & Contracts & Least-cost & Premium & Contracts & Least-cost \\
+(\$/tCO\textsubscript{2}) & & & (\$/MMBtu) & & \\
+\midrule
+0  & 14.2 & 12.1 & 0.0 & 14.4 & 14.3 \\
+5  & 13.0 & 24.5 & 0.5 & 23.3 & 20.1 \\
+11 & 27.0 & 27.7 & 1.0 & 14.2 & 12.1 \\
+16 & 34.7 & 34.2 & 1.5 & 16.9 & 29.6 \\
+21 & 40.1 & 37.7 & 2.0 & 30.4 & 30.3 \\
+26 & 46.8 & 47.4 & 2.5 & 43.8 & 44.5 \\
+32 & 52.9 & 53.1 &     &      &      \\
+37 & 56.1 & 56.5 &     &      &      \\
+42 & 58.9 & 58.3 &     &      &      \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.7\linewidth]{outputs/figures/ESL_thresholds.png}
 \caption{Leakage versus (a) the reliability premium $\rho$ and (b) the carbon
-price $\tau$. In both, ESL is near zero below the crossing point and rises
-steeply once delivered US LNG undercuts coal. The two axes are
-mechanistically equivalent: each lowers the delivered-US-LNG-minus-coal
-margin.}\label{fig:carbonsweep}
+price $\tau$ on coal. Line: cumulative share, 2025--2050; dots: single years;
+band: their interquartile range.}\label{fig:carbonsweep}
 \end{figure}
+
+\paragraph{Coal-only versus lifecycle-complete carbon price.} When the carbon
+price is also charged on the lifecycle emissions of gas
+(\texttt{src/policy\_counterfactual.py}), the amplification disappears
+(Table~\ref{tab:pricing}): leakage stays between 14 and 27\% up to
+\$50 per tonne and falls to under 1\% at \$60, against 29--60\% when the price
+falls on coal alone.
+
+\begin{table}[H]\centering
+\caption{Cumulative Energy Sovereignty Leakage, 2025--2050 (\%), under a carbon
+price on coal only and under a lifecycle-complete carbon price.}\label{tab:pricing}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Carbon price (\$/tCO\textsubscript{2}) & Coal only & Lifecycle-complete \\
+\midrule
+0  & 14.2 & 14.2 \\
+10 & 28.8 & 27.0 \\
+20 & 34.6 & 21.1 \\
+30 & 52.7 & 16.4 \\
+40 & 56.2 & 15.0 \\
+50 & 59.7 & 16.0 \\
+60 & 59.6 & 0.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ---------------------------------------------------------------
 \section{Scenario matrix and response surface}\label{si:scenario}
 
-Beyond the threshold, the leaked magnitude is conditional. Supplementary
-Figure~\ref{fig:heatmap} maps the headline ESL across US export capacity and
-Mexican-shale cost; ESL is governed almost entirely by US export capacity and
-is essentially flat in Mexican-shale cost, confirming that the sovereignty
-premium falls on Mexico rather than altering the global leak.
+Supplementary Figure~\ref{fig:heatmap} maps the cumulative ESL across US spare
+supply capacity and Mexican-shale cost. ESL is governed almost entirely by US
+supply capacity and is flat in Mexican-shale cost, confirming that the
+sovereignty premium falls on Mexico rather than altering the global leak.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.7\linewidth]{outputs/figures/Scenario_heatmap.png}
-\caption{Headline ESL across US spare export capacity
+\caption{Cumulative ESL across US spare supply capacity
 (\texttt{us\_supply\_scale}) and the cost of Mexican shale, shown as grouped
 bars. Within each capacity group the three Mexican-shale-cost bars are
-identical, so leakage is invariant to Mexican-shale cost; across groups leakage
-rises as US spare capacity \emph{tightens} (lower \texttt{us\_supply\_scale}).
-The non-monotonic step at the central scale reflects the discrete,
-market-by-market tipping of the least-cost switch that makes the
-above-threshold magnitude conditional.}\label{fig:heatmap}
+identical, so leakage is invariant to Mexican-shale cost. Across groups leakage
+is highest when US supply is \emph{tight} (58\% at $0.85\times$), 14\% at the
+central scale, and 3--8\% when supply is abundant: with ample cheap supply the
+reference case already serves the markets US LNG can reach, leaving less
+additional demand for the freed gas.}\label{fig:heatmap}
 \end{figure}
 
 % ---------------------------------------------------------------
@@ -424,125 +549,109 @@ above-threshold magnitude conditional.}\label{fig:heatmap}
 
 A Monte Carlo over the governing cost, methane and capacity parameters
 (triangular distributions, low/central/high in Table~\ref{tab:params};
-\texttt{N\_MONTECARLO}~$=200$ for the final run) yields the distribution of
-headline ESL, and a one-at-a-time tornado ranks the parameters by influence
-(Supplementary Fig.~\ref{fig:uncertainty}). The tornado confirms that leakage is
-governed by the delivered-LNG cost stack---liquefaction cost and coal parity---
-and by US export capacity, and is weakly sensitive to the cost of Mexican shale;
-the Monte Carlo distribution is concentrated near zero under present-day prices,
-with its upper tail corresponding to the above-threshold regime.
+$N=200$) yields the distribution of cumulative ESL, and a one-at-a-time tornado
+ranks the parameters by influence (Supplementary Fig.~\ref{fig:uncertainty}).
+The Monte Carlo median is 19\% (mean 21\%; 90\% interval 6--39\%), somewhat above
+the central case of 14\%: the central parameter set sits at a locally low point
+of a response that is not smooth. The tornado shows the same feature. US supply
+capacity dominates (8\% at $1.3\times$ to 58\% at $0.85\times$), followed by US
+gas cost (13--28\%); moving coal parity by one unit in \emph{either} direction
+gives $\sim$27\%, about 13 points above the central value. We therefore
+read the central case as accurate to roughly $\pm$10 percentage points and regard
+15--20\% as the best summary of leakage at today's prices. The methane rate, LNG
+energy penalty and liquefaction capital adder do not affect the leaked volume
+when varied alone.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.49\linewidth]{outputs/figures/Uncertainty_tornado.png}
 \includegraphics[width=0.49\linewidth]{outputs/figures/Uncertainty_montecarlo.png}
-\caption{Left: tornado sensitivity of headline ESL to each parameter; leakage
-is governed by the delivered-LNG cost stack (liquefaction cost, coal-parity)
-and US export capacity. Right: Monte Carlo distribution of headline ESL
-across all parameters.}\label{fig:uncertainty}
+\caption{Left: tornado sensitivity of cumulative ESL to each parameter. Right:
+Monte Carlo distribution of cumulative ESL across all parameters ($N=200$;
+median~19\%, 90\% interval 6--39\%); the shaded band and dashed lines mark the
+90\% interval and the median.}\label{fig:uncertainty}
 \end{figure}
 
 % ---------------------------------------------------------------
 \section{Global sensitivity, structural robustness and break-even levers}\label{si:robust}
 
-Three further analyses, all from the same model, separate what governs the
-leakage \emph{threshold} from what governs its \emph{magnitude}, and test the
-parameters that set the coal-parity wall.
-
-\paragraph{Global sensitivity.} A variance-based (standardised-regression)
-sensitivity over all governing parameters ranks their influence on headline ESL
-(Supplementary Fig.~\ref{fig:sensglobal}). US spare export capacity
-(\texttt{us\_supply\_scale}, $|\beta|=0.46$) and the US gas cost ($0.22$)
-dominate; the coal-parity level ($0.09$) and LNG-chain penalty ($0.06$) enter as
-the delivered-cost stack predicts; the upstream methane rate ($0.03$) and the
-US-LNG capital adder ($0.01$) are minor \emph{for the leaked volume}---methane
-governs the climate \emph{sign}, not the quantity of gas that moves. Leakage is
-thus controlled by the parameters that set where delivered US LNG sits relative
-to the coal-parity wall, as the threshold mechanism predicts, and is nearly
+\paragraph{Global sensitivity.} A standardised-regression sensitivity over the
+Monte Carlo sample ranks the influence of each parameter on cumulative ESL
+(Supplementary Fig.~\ref{fig:sensglobal}). US spare supply capacity
+(\texttt{us\_supply\_scale}, $|\beta|=0.78$) dominates, followed by the US gas
+cost ($0.18$) and the LNG-chain penalty ($0.06$); coal parity over its sampled
+range ($0.01$), the liquefaction capital adder ($0.01$) and the upstream methane
+rate ($0.00$) are negligible \emph{for the leaked volume}---methane governs the
+climate \emph{sign}, not the quantity of gas that moves. Leakage is nearly
 insensitive to the Mexican-shale cost (Supplementary Fig.~\ref{fig:heatmap}).
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.68\linewidth]{outputs/figures/Sensitivity_global.png}
-\caption{Global sensitivity of headline ESL: standardised regression
-coefficients (absolute value) for each governing parameter. US export capacity
-and US gas cost dominate; coal-parity and LNG-chain cost are secondary; the
-methane rate and LNG capital adder are minor for the leaked volume.}\label{fig:sensglobal}
+\caption{Global sensitivity of cumulative ESL: standardised regression
+coefficients (absolute value) for each governing parameter. US supply capacity
+dominates and US gas cost is secondary; the remaining parameters are minor for
+the leaked volume.}\label{fig:sensglobal}
 \end{figure}
 
 \paragraph{Structural robustness.} Disabling individual model components
-isolates their effect (Supplementary Fig.~\ref{fig:senstoggle}). The central
-near-zero result depends on the demand representation: with price-elastic demand
-disabled, headline ESL rises from $\sim$1\% to $\sim$14\%, because part of the
-freed volume is then forced through trade rather than absorbed by lower Mexican
-consumption---so the elastic-demand case is the conservative one. Removing the
-depletion curve (flat US supply) raises ESL to $\sim$4\%. A pure linear program
-(no quadratic convexity) collapses baseline leakage to zero, the degeneracy that
-motivated the convex reformulation. These bounds identify demand elasticity and
-the supply-curve shape, not the solver, as the structural choices that matter.
+isolates their effect (Supplementary Fig.~\ref{fig:senstoggle}). With
+price-elastic demand disabled, cumulative ESL falls from 14\% to 12\%: part of
+the leak is new demand induced by lower prices abroad, which an inelastic
+representation cannot capture. Replacing the US depletion curve by a flat
+supply raises it to 19\%. Capacity persistence has no effect. A pure linear
+program (no quadratic convexity) gives 3\%, with the leaked volume jumping
+between corner solutions---the degeneracy that motivated the convex
+reformulation. The supply-curve shape and the convex formulation, more than
+demand elasticity, are the structural choices that matter.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.68\linewidth]{outputs/figures/Sensitivity_toggle.png}
-\caption{Structural robustness: headline ESL under successive removal of model
-components. Demand elasticity and the US depletion curve are the influential
-structural choices; the pure-LP case exposes the degeneracy the quadratic
-convexity term removes.}\label{fig:senstoggle}
+\caption{Structural robustness: cumulative ESL under successive removal of model
+components.}\label{fig:senstoggle}
 \end{figure}
 
-\paragraph{Break-even levers.} We report the value of each policy lever at which
-above-threshold leakage reaches a reference 25\% share
-(Table~\ref{tab:breakeven}). A tightening of US spare export capacity to
-$0.83\times$ the central level carries the system to that share; within the swept
-ranges neither the reliability premium nor a carbon price alone reaches a 25\%
-mean (each drives leakage into the low tens of percent), consistent with the
-global-sensitivity ordering that places US supply first. The
-crossing \emph{locations} are well determined even where the leaked magnitude
-beyond them is not, which is why we treat the threshold, not a percentage, as
-the result.
+\paragraph{Break-even levers.} Table~\ref{tab:breakeven} reports the value of
+each lever at which cumulative leakage reaches a reference 25\% share, found by
+interpolation along each axis. Given the non-smooth response described above,
+these are indicative.
 
 \begin{table}[H]\centering
-\caption{Break-even value of each lever at which above-threshold leakage reaches
-a 25\% reference share (\texttt{src/sensitivity.py}).}\label{tab:breakeven}
+\caption{Value of each lever at which cumulative leakage reaches a 25\%
+reference share (\texttt{src/sensitivity.py}).}\label{tab:breakeven}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Lever & Unit & Value for 25\% ESL \\
 \midrule
-US spare-capacity scale    & $\times$ central          & 0.83 \\
-Reliability premium $\rho$ & \$/MMBtu                 & no crossing within range \\
-Carbon price $\tau$        & \$/tCO\textsubscript{2}   & no crossing alone \\
+Carbon price $\tau$ on coal & \$/tCO\textsubscript{2}  & 7 \\
+Reliability premium $\rho$  & \$/MMBtu                & 1.9 \\
+US spare-capacity scale     & $\times$ central         & 0.96 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{The threshold is not an artefact of least-cost tipping.} A natural
-concern is that the leakage threshold is manufactured by the discrete,
-market-by-market switching of a least-cost merit order, and would disappear
-under smooth inter-supplier substitution. We test this by isolating the
-coal-to-gas switching channel and re-expressing it two ways over the same
-delivered-cost margin $m$ (delivered US LNG minus the local coal-parity price;
-\texttt{src/logit\_switching.py}): the least-cost rule of the main model, in
-which each heterogeneous coal sub-fleet (\texttt{COAL\_PARITY\_SPREAD}) switches
-when delivered gas falls below its own parity, and a \emph{logit} market share,
-in which the same sub-fleet switches with continuous probability
-$\sigma((\delta_k-m)/\tau)$. Under both rules leakage turns on as $m$ crosses
-zero---the delivered-gas-equals-coal point---with half-plateau crossings at
-$m=+0.32$ and $m=0.00$~\$/MMBtu respectively (Supplementary
-Fig.~\ref{fig:logit}). The logit representation removes the discrete steps, and
-hence the non-convergent above-threshold magnitude of the main results, but does
-not move the threshold: the crossing is a property of the delivered-cost
-comparison, not of the solver. Fully endogenising this switching in the
-19-region model does not resolve the above-threshold \emph{magnitude} to a
-stable value---consistent with the non-convergence we already report for the
-least-cost case---which is why we treat the threshold crossing, not a leaked
-percentage, as the robust result.
+\paragraph{Smooth versus least-cost switching.} The stepped single-year
+behaviour of the main model comes from the discrete, market-by-market switching
+of a least-cost merit order. To show what smooth inter-supplier substitution
+would look like, we isolate the coal-to-gas switching channel and express it two
+ways over the same delivered-cost margin $m$ (delivered US LNG minus the local
+coal-parity price; \texttt{src/logit\_switching.py}): the least-cost rule of the
+main model, in which each heterogeneous coal sub-fleet
+(\texttt{COAL\_PARITY\_SPREAD}) switches when delivered gas falls below its own
+parity, and a \emph{logit} market share, in which the same sub-fleet switches
+with continuous probability $\sigma((\delta_k-m)/\tau)$
+(Supplementary Fig.~\ref{fig:logit}). Both give leakage that increases as the
+margin moves in favour of gas; the logit rule removes the steps. This is a
+stylised single-channel calculation, independent of the calibration of the
+19-region model, and is shown only to illustrate that the dose--response of the
+main text does not depend on the switching rule. Endogenising logit shares in
+the full model did not converge to a stable solution and is not used for any
+reported result.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.78\linewidth]{outputs/figures/Threshold_logit_vs_leastcost.png}
-\caption{Threshold robustness to the switching rule. Energy Sovereignty Leakage
-from the coal-to-gas channel as a function of the delivered-cost margin (US LNG
-relative to coal parity), under the main model's least-cost merit order (step)
-and a smooth logit market share. Both switch on at the coal-parity wall
-($m=0$); the logit rule smooths the magnitude without moving the threshold. The
-plateau is scaled to the top of the main-model conditional range and is not the
-object of the comparison---the coincident crossing is.}\label{fig:logit}
+\caption{Leakage from the coal-to-gas channel as a function of the
+delivered-cost margin (US LNG relative to coal parity) in a stylised
+single-channel calculation, under a least-cost merit order (step) and a smooth
+logit market share. The vertical scale is illustrative.}\label{fig:logit}
 \end{figure}
 
 % ---------------------------------------------------------------
@@ -551,12 +660,10 @@ object of the comparison---the coincident crossing is.}\label{fig:logit}
 This section collects the region-resolved figures that complement those in the
 main text. Gas demand diverges across regions
 (Supplementary Fig.~\ref{fig:demandpanels}): Asian demand grows strongly while
-European demand declines, which makes Asia the destination for freed gas once
-the leakage threshold is crossed. US LNG destinations
-(Supplementary Fig.~\ref{fig:lngdest}) show that US LNG serves Europe, Latin
-America and a contracted volume to NE Asia (Japan and Korea), but does not
-competitively reach the Chinese coal-switching market under present-day prices;
-the net-trade positions
+European demand declines, which makes Asia the destination for freed gas. US
+LNG destinations (Supplementary Fig.~\ref{fig:lngdest}) show that US LNG serves
+mainly Europe and a growing contracted volume to Northeast Asia, with only
+contracted volumes reaching China in the baseline; the net-trade positions
 (Supplementary Fig.~\ref{fig:nettrade})
 confirm that the sovereignty transition repositions who produces and who buys
 rather than reducing global gas use; and resource depletion
@@ -566,7 +673,7 @@ exporters.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{outputs/figures/Region_demand_panels.png}
-\caption{Gas demand by region, 2025--2045 (BCM per year). Panels share the time
+\caption{Gas demand by region, 2025--2050 (BCM per year). Panels share the time
 axis; the vertical axis is scaled per region, so compare trajectories rather
 than absolute heights. Asian demand grows strongly while European demand
 declines. United States and Mexico highlighted.}\label{fig:demandpanels}
@@ -574,24 +681,20 @@ declines. United States and Mexico highlighted.}\label{fig:demandpanels}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.9\linewidth]{outputs/figures/F5_us_lng_destinations.png}
-\caption{Modelled US LNG exports by receiving market (BCM), 2025--2045. US LNG
-serves Europe (declining as the post-2022 European LNG surge eases), Latin
-America, and a contracted floor to NE Asia (Japan and South Korea, which hold
-long-term US offtake contracts and were the fourth- and fifth-largest US LNG
-destinations in 2023). It does \emph{not} competitively reach the Chinese
-coal-switching market under present-day economics, because delivered US LNG
-neither undercuts Asian coal nor beats the incumbent Asian suppliers (Qatar,
-Australia, Russia) on delivered cost. This is the central ESL~$\approx$~0
-result---freed US gas reaches the Chinese coal market and displaces coal only
-once the reliability-premium or carbon-price threshold is
-crossed.}\label{fig:lngdest}
+\caption{Modelled US LNG exports by receiving market (BCM), 2025--2050,
+sovereignty case. Europe remains the largest destination throughout
+($\sim$120--155~BCM); the contracted volume to Northeast Asia (Japan, South
+Korea, Taiwan) grows from 17 to 45~BCM; and China takes none in 2025 and only
+contracted volumes thereafter. The additional LNG that constitutes leakage is
+the difference between this pattern and the reference case, and grows as the
+delivered-cost margin over coal widens.}\label{fig:lngdest}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.85\linewidth]{outputs/figures/Region_net_trade_dumbbell.png}
-\caption{Net trade position by region, 2025 versus 2045 (net exports:
+\caption{Net trade position by region, 2025 versus 2050 (net exports:
 production minus consumption; importers left of zero, exporters right).
-Light points 2025, dark points 2045. Mexico (highlighted) moves from importer
+Light points 2025, dark points 2050. Mexico (highlighted) moves from importer
 toward self-sufficiency while the large Asian consumers deepen import
 dependence---a repositioning of who produces and buys, not a reduction in
 global gas use.}\label{fig:nettrade}
@@ -600,10 +703,10 @@ global gas use.}\label{fig:nettrade}
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{outputs/figures/Region_reserves_panels.png}
 \caption{Resource depletion by region: percentage of each region's conventional
-and unconventional gas resource base consumed over 2025--2045 under the
+and unconventional gas resource base consumed over 2025--2050 under the
 sovereignty case. Bars exceeding the dotted 100\% line indicate a resource base
-outgrown by cumulative extraction (highlighted in red). Sustained re-export in
-the leakage regime concentrates drawdown on the US unconventional base and a few
+outgrown by cumulative extraction (highlighted in red). Sustained re-export
+concentrates drawdown on the US unconventional base and a few
 established exporters.}\label{fig:reserves}
 \end{figure}
 
@@ -621,32 +724,60 @@ footprint assessments of gas delivered to Asia \citep{Gan2020}. At the central 2
 leaked pathway is $\sim$90~gCO\textsubscript{2}e~MJ$^{-1}$
 (GWP\textsubscript{100}) and $\sim$117 (GWP\textsubscript{20}), against
 $\sim$108 and $\sim$126 for coal---so at central methane shale-LNG is
-\emph{below} coal at both horizons and coal-to-gas switching is a net (if
-modest) improvement. The sign reverses only at higher methane: shale-LNG and
+\emph{below} coal at both horizons and gas that displaces coal one-for-one is a
+net (if modest) improvement. That ranking reverses at higher methane: shale-LNG and
 coal break even at $\sim$3.1\% (GWP\textsubscript{20}) and $\sim$5.5\%
 (GWP\textsubscript{100}) (Fig.~\ref{fig:methane}). The central rate and its 1.5--3.7\% range span the
 values reported by aircraft, tower and satellite measurement campaigns, which
 consistently exceed bottom-up inventories and vary strongly by basin
 \citep{Alvarez2012, Brandt2014, Schwietzke2016, Zhang2020, Lauvaux2022}; this
-measurement--inventory gap is exactly why we treat the climate sign as
-methane-contingent. Emissions are attributed at the margin (leaked gas
-burned minus coal displaced); model intensity units convert to mass with
+measurement--inventory gap is why we treat the gas--coal ranking as
+methane-contingent. Model intensity units convert to mass with
 $1~\mathrm{BCM} \approx 36$~PJ, i.e. $0.036$~Mt~CO\textsubscript{2}e per unit.
+
+\paragraph{Emissions ledger for the leaked gas.} The net emissions change is
+the leaked gas at its lifecycle intensity minus the coal the model actually
+displaces at its intensity (Table~\ref{tab:ledger}). Coal displacement is taken
+from the model as the difference in coal-backstop output between the reference
+and sovereignty cases. Only about three-fifths of the leaked gas displaces
+coal in the central case, and under half at a \$42 carbon price on coal; the
+rest is additional gas demand. Because a unit of leaked gas must displace at
+least 0.83 units of coal (100-year GWP) or 0.92 (20-year GWP) to break even at
+2.5\% methane, leakage raises emissions in both cases. The one-for-one bound, in
+which every leaked unit displaces coal, is shown for comparison.
+
+\begin{table}[H]\centering
+\caption{Cumulative leakage and its emissions consequence, 2025--2050, at 2.5\%
+upstream methane. Emissions in Mt~CO\textsubscript{2}e (100-year / 20-year
+GWP).}\label{tab:ledger}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & No carbon price & \$42/tCO\textsubscript{2} on coal \\
+\midrule
+Gas displaced from US--Mexico trade (BCM) & 1{,}119 & 985 \\
+Gas leaked (BCM)                          & 159 & 580 \\
+Leakage share (\%)                        & 14.2 & 58.9 \\
+Coal displaced (BCM gas-equivalent)       & 95 & 270 \\
+Coal-displacing share of leak (\%)        & 60 & 47 \\
+Net emissions, model ledger               & $+141$ / $+232$ & $+824$ / $+1{,}208$ \\
+Net emissions, one-for-one bound          & $-104$ / $-54$ & $-381$ / $-198$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.82\linewidth]{outputs/figures/Methane_contingency.png}
-\caption{The climate sign of leakage turns on the upstream methane rate.
+\caption{The gas--coal ranking turns on the upstream methane rate.
 Delivered shale-LNG lifecycle intensity $I_{\mathrm{gas}}=a+b\,r$ (methane-%
 independent part $a=74.5$; per-percent methane term $b=6.1$ on a 100-year and
 $16.8$ on a 20-year GWP) as a function of the upstream methane-leakage rate $r$,
 against the fixed intensity of the Asian coal it displaces (dashed). The swept
 methane range (1.5--3.7\%) is shaded and the central 2.5\% rate marked. Shale-LNG
-crosses coal---so leakage flips from lowering to raising emissions---at
+crosses coal---so even leaked gas that displaces coal one-for-one raises emissions---at
 $r\approx3.1\%$ on the 20-year horizon (inside the swept range) and
 $r\approx5.5\%$ on the 100-year horizon. At the central rate shale-LNG is below
-coal at both horizons; the ranking, and hence the climate sign of ESL, reverses
-within the measurement-supported methane range on the near-term
-horizon.}\label{fig:methane}
+coal at both horizons; the ranking reverses within the measurement-supported
+methane range on the near-term horizon.}\label{fig:methane}
 \end{figure}
 
 \paragraph{Note on an earlier methane basis.} An initial parametric ledger
@@ -749,10 +880,8 @@ emissions of what it \emph{exports} as LNG, and the coal it still burns where
 gas does not displace it. Volumes convert from BCM to mass with
 $1~\mathrm{BCM}\approx36$~PJ. The coupling therefore returns per-region,
 per-year lifecycle emissions at both horizons (shown in the main text),
-consistent by construction with the
-marginal ledger used for the ESL climate result: the same intensities that
-decide the marginal shale-LNG-versus-coal comparison also drive the system-wide,
-per-region totals. Listing~\ref{lst:coupling} states the procedure.
+using the same intensities as the ledger for the ESL climate result
+(Table~\ref{tab:ledger}). Listing~\ref{lst:coupling} states the procedure.
 
 \begin{lstlisting}[style=coupling, caption={The PyPSA\,$\times$\,Brightway
 coupling, in pseudocode. The Brightway inventory is characterised once (lines
@@ -797,7 +926,7 @@ architecture.
 All input data derive from public sources: the Energy Institute Statistical
 Review of World Energy \citep{EI2024}, US EIA, IEA \citep{iea_methane_2024},
 and the EIA/ARI world shale assessment \citep{EIA_ARI2013}. Model code
-(PyPSA), scenario definitions, the ESL and threshold drivers, and all
+(PyPSA), scenario definitions, the ESL and sweep drivers, and all
 plotting scripts are available at
 \texttt{https://github.com/kerdan85/GlobalGasModel} and archived at
 \texttt{https://doi.org/10.5281/zenodo.24039785}. Calibration sources

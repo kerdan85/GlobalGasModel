@@ -156,7 +156,9 @@ def emissions_by_region(year, producers_csv="data/producers.csv"):
     return out.sort_values("Region")
 
 
-def run_all_years(years=(2025, 2030, 2035, 2040, 2045)):
+def run_all_years(years=None):
+    if years is None:
+        from src.config import YEARS as years
     frames = []
     for y in years:
         try:

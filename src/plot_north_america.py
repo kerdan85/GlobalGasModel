@@ -19,6 +19,8 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from src._nature_style import apply_nature_style
+apply_nature_style()
 from matplotlib.patches import FancyArrowPatch
 from matplotlib.lines import Line2D
 

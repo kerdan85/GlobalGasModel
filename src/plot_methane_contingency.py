@@ -19,6 +19,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from src._nature_style import apply_nature_style
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _FIG = os.path.join(_ROOT, "outputs", "figures")
@@ -34,9 +35,10 @@ STYLE = {"GWP100": dict(c="#1b7f72", label="100-year GWP"),
 
 
 def plot_methane_contingency():
+    apply_nature_style()
     os.makedirs(_FIG, exist_ok=True)
     r = np.linspace(0, 6, 400)
-    fig, ax = plt.subplots(figsize=(7.4, 4.8))
+    fig, ax = plt.subplots(figsize=(5.6, 3.5))
 
     # swept methane range as a shaded band
     ax.axvspan(R_LO, R_HI, color="0.80", alpha=0.35, zorder=0)
@@ -64,8 +66,7 @@ def plot_methane_contingency():
     ax.set_xlim(0, 6); ax.set_ylim(60, 140)
     ax.set_xlabel("Upstream methane-leakage rate (% of throughput)")
     ax.set_ylabel("Lifecycle intensity (gCO$_2$e MJ$^{-1}$)")
-    ax.set_title("The climate sign of leakage turns on the upstream methane rate")
-    ax.legend(loc="lower right", fontsize=8, frameon=False)
+    ax.legend(loc="lower right")
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     ax.grid(alpha=0.25, zorder=0)
@@ -78,7 +79,6 @@ def plot_methane_contingency():
     fig.tight_layout()
     out = os.path.join(_FIG, "Methane_contingency")
     fig.savefig(out + ".png", dpi=300, bbox_inches="tight")
-    fig.savefig(out + ".pdf", bbox_inches="tight")
     plt.close(fig)
     print("wrote", out + ".png")
     for h in ("GWP20", "GWP100"):

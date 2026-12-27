@@ -1,0 +1,19 @@
+case,item,value
+no carbon price,cumulative gas displaced from US-Mexico trade (BCM),1119.0
+no carbon price,cumulative gas relocated abroad (BCM),159.0
+no carbon price,cumulative leakage share (%),14.2
+no carbon price,"cumulative net emissions, methane 1.5%, GWP100 (Mt CO2e)",-139.0
+no carbon price,"cumulative net emissions, methane 1.5%, GWP20 (Mt CO2e)",-150.0
+no carbon price,"cumulative net emissions, methane 2.5%, GWP100 (Mt CO2e)",-104.0
+no carbon price,"cumulative net emissions, methane 2.5%, GWP20 (Mt CO2e)",-54.0
+no carbon price,"cumulative net emissions, methane 3.7%, GWP100 (Mt CO2e)",-62.0
+no carbon price,"cumulative net emissions, methane 3.7%, GWP20 (Mt CO2e)",61.0
+carbon price $42/tCO2,cumulative gas displaced from US-Mexico trade (BCM),985.0
+carbon price $42/tCO2,cumulative gas relocated abroad (BCM),580.0
+carbon price $42/tCO2,cumulative leakage share (%),58.9
+carbon price $42/tCO2,"cumulative net emissions, methane 1.5%, GWP100 (Mt CO2e)",-509.0
+carbon price $42/tCO2,"cumulative net emissions, methane 1.5%, GWP20 (Mt CO2e)",-549.0
+carbon price $42/tCO2,"cumulative net emissions, methane 2.5%, GWP100 (Mt CO2e)",-381.0
+carbon price $42/tCO2,"cumulative net emissions, methane 2.5%, GWP20 (Mt CO2e)",-198.0
+carbon price $42/tCO2,"cumulative net emissions, methane 3.7%, GWP100 (Mt CO2e)",-228.0
+carbon price $42/tCO2,"cumulative net emissions, methane 3.7%, GWP20 (Mt CO2e)",223.0

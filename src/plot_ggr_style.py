@@ -25,6 +25,8 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from src._nature_style import apply_nature_style
+apply_nature_style()
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _DATA = os.path.join(_ROOT, "data")
@@ -57,7 +59,6 @@ def _save(fig, name):
     os.makedirs(_FIG, exist_ok=True)
     p = os.path.join(_FIG, name)
     fig.savefig(p + ".png", bbox_inches="tight", dpi=300)
-    fig.savefig(p + ".pdf", bbox_inches="tight")
     plt.close(fig)
     print("  ->", p + ".png")
     return p
@@ -102,7 +103,6 @@ def arbitrage_merit_order():
 
     ax.set_xlabel("Cumulative US export supply (Bcm yr$^{-1}$)")
     ax.set_ylabel("Delivered-to-Asia cost (model \$/MMBtu-equiv.)")
-    ax.set_title("US gas clears into Asia only below the coal-parity wall")
     ax.set_ylim(0, ASIA_HI + 1)
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(fc=SAGE, label="clears coal parity → leakage channel open"),
@@ -139,7 +139,6 @@ def regional_demand():
                 color="#b0b0b0", label="rest of world")
     ax.set_xlabel("Year")
     ax.set_ylabel("Gas demand (Bcm yr$^{-1}$)")
-    ax.set_title("Modelled regional gas demand diverges: Asia up, Europe down")
     ax.set_xticks(x)
     ax.legend(frameon=False, fontsize=8.5, ncol=2, loc="upper left")
     ax.grid(axis="y", alpha=0.25)
@@ -147,9 +146,12 @@ def regional_demand():
 
 
 # ===================================================================
-# G3  -- net exporters / importers, solved 2025 [SI]
+# G3  -- net exporters / importers, first model year [SI]
 # ===================================================================
-def net_trade_ranking(year=2025):
+def net_trade_ranking(year=None):
+    if year is None:
+        from src.config import YEARS
+        year = YEARS[0]
     p = os.path.join(_OUT, f"regional_balance_{year}.csv")
     try:
         b = pd.read_csv(p)
@@ -179,7 +181,6 @@ def net_trade_ranking(year=2025):
             yi = list(b["Region"]).index(r)
             ax.get_yticklabels()[yi].set_fontweight("bold")
     ax.set_xlabel("Net exports (Bcm yr$^{-1}$)   —   negative = net importer")
-    ax.set_title(f"Modelled net gas trade balance, {year}")
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(fc=TEAL, label="net exporter"),
                        Patch(fc=TERRA, label="net importer")],
@@ -215,7 +216,6 @@ def us_supply_curve():
             ha="center", fontsize=8, color="#8a6d1f")
     ax.set_xlabel("Cumulative US production (Bcm yr$^{-1}$)")
     ax.set_ylabel("Wellhead marginal cost (model \$/MMBtu)")
-    ax.set_title("US step supply curve sets the exportable, coal-clearing headroom")
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(fc=TEAL, label="exportable below coal parity"),
                        Patch(fc=GREYFILL, label="high-cost tranches (the wall)")],

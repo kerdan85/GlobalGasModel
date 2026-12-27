@@ -39,7 +39,7 @@ def sweep_1d(axes=None):
             df = run_counterfactual(p)
             rows.append(dict(Axis=axis, Value=val,
                              ESL=round(headline_esl(df), 1),
-                             dE_GWP20_2045=float(df[df.Year == config.YEARS[-1]]["dE_GWP20"].iloc[0])))
+                             dE_GWP20_last=float(df[df.Year == df.Year.max()]["dE_GWP20"].iloc[0])))
             print(f"  [1d] {axis}={val}: ESL={rows[-1]['ESL']}%")
     out = pd.DataFrame(rows)
     out.to_csv("outputs/scenario_1d.csv", index=False)
@@ -87,11 +87,13 @@ def _plot_2d(grid, xs, ys, axis_x, axis_y):
     # Equal bars within a group make the invariance to the cost axis visible,
     # while group heights show the capacity dependence -- clearer than a
     # 3-column heatmap whose identical columns read as empty.
+    from src._nature_style import apply_nature_style
+    apply_nature_style()
     _PRETTY = {"us_supply_scale": "US spare export-capacity scale",
                "mex_shale_cost": "Mexican-shale cost (model \\$/MMBtu-eq)"}
     nx = len(xs)
     cols = ["#15486f", "#2e86c1", "#a9cce3", "#5dade2", "#d4e6f1"]
-    fig, ax = plt.subplots(figsize=(7.2, 4.6))
+    fig, ax = plt.subplots(figsize=(5.6, 3.6))
     x = np.arange(len(ys)); w = 0.8 / max(nx, 1)
     for i, xv in enumerate(xs):
         vals = [grid[j, i] for j in range(len(ys))]
@@ -113,7 +115,6 @@ def _plot_2d(grid, xs, ys, axis_x, axis_y):
                     va="top", fontsize=8, color="#444",
                     bbox=dict(boxstyle="round,pad=0.3", fc="#f4f6f7",
                               ec="#ccc", lw=0.5))
-    ax.set_title("Leakage is set by US export capacity, not Mexican-shale cost")
     plt.tight_layout()
     plt.savefig("outputs/figures/Scenario_heatmap.png", dpi=300)
     plt.close(fig)

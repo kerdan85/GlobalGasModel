@@ -39,7 +39,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from src.config import YEARS
-from src.experiment_core import run_counterfactual
+from src.experiment_core import run_counterfactual, headline_esl
 
 # model-unit emissions (gCO2e/MJ x BCM) -> Mt CO2e   (1 BCM ~ 36 PJ)
 _MT = 0.036
@@ -89,9 +89,8 @@ def run_esl():
         mk, col = styles.get(label, ("o-", "#444444"))
         ax.plot(df["Year"], df["ESL_pct"], mk, color=col, lw=2.1, ms=7, label=label)
     ax.axhline(100, ls=":", color="grey")
-    ax.set_ylim(-5, 120)
+    ax.set_ylim(-5, 120); ax.set_xticks(list(central["Year"])[::2])
     ax.set_ylabel("Energy Sovereignty Leakage (%)")
-    ax.set_title("Sovereignty leakage is conditional on the US reliability premium")
     ax.legend(title="reliability premium ($/MMBtu)"); ax.grid(alpha=0.3)
     plt.tight_layout()
     plt.savefig("outputs/figures/ESL_leakage_contrast.png", dpi=300)
@@ -99,7 +98,7 @@ def run_esl():
 
     # ---- Figure 2: emissions ledger (central), dual GWP, in Mt CO2e ----
     fig, ax = plt.subplots(figsize=(8.5, 5))
-    ys = list(central["Year"]); w = 1.3
+    ys = list(central["Year"]); w = 0.28 * (ys[1] - ys[0] if len(ys) > 1 else 5)
     ax.bar([y - w for y in ys], central["d_coal"], w,
            label="Coal displaced abroad (BCM)", color="#777777")
     ax.bar(ys, central["dE_GWP100"] * _MT, w,
@@ -108,17 +107,16 @@ def run_esl():
            label=r"Net CO$_2$e, GWP$_{20}$ (Mt)", color="#d1495b")
     ax.axhline(0, color="black", lw=0.6)
     ax.set_ylabel(r"BCM  /  Mt CO$_2$e")
-    ax.set_title("Climate consequence of leakage: methane-intensive shale-LNG vs coal")
     ax.legend(fontsize=9); ax.grid(axis="y", alpha=0.3)
     plt.tight_layout()
     plt.savefig("outputs/figures/ESL_emissions.png", dpi=300)
     plt.close(fig)
 
     # ---- console summary ----
-    print("\nLeakage by regime (mean over 2035-2045):")
+    print(f"\nCentral case: cumulative leakage = {headline_esl(central):.1f}% of the displaced gas")
+    print("\nCumulative leakage by reliability premium:")
     for label, df in by_regime.items():
-        sub = df[df["Year"] >= 2035]
-        print(f"  {label:>16}: ESL = {sub['ESL_pct'].mean():5.1f}%")
+        print(f"  {label:>24}: ESL = {headline_esl(df):5.1f}%")
     print("\nESL results written to outputs/esl_results.csv")
     return central
 

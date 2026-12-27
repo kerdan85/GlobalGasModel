@@ -54,7 +54,7 @@ def _plot_base(df, prices):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    years = [int(y) for y in config.YEARS]
+    years = [int(y) for y in df["Year"]][::2]
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.4))
     ax[0].plot(df["Year"], df["ESL_pct"], "o-", color="#b2182b", lw=2)
     ax[0].axhline(100, ls=":", color="grey")
@@ -65,10 +65,9 @@ def _plot_base(df, prices):
     ax[1].axhline(0, color="black", lw=0.6)
     ax[1].set_title("b  Sovereignty premium (MX - US shadow price)")
     ax[1].set_ylabel("price difference (model units)"); ax[1].set_xlabel("Year")
-    ax[1].grid(alpha=0.3); ax[1].set_xticks(years)
+    ax[1].grid(alpha=0.3); ax[1].set_xticks([int(y) for y in prices["Year"]])
     plt.tight_layout()
     plt.savefig("outputs/figures/ESL_improved_base.png", dpi=300)
-    plt.savefig("outputs/figures/ESL_improved_base.pdf")
     plt.close(fig)
 
 

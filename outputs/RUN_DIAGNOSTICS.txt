@@ -1,5 +1,5 @@
 ============================================================
-RUN_DIAGNOSTICS  2026-10-04 19:10:24
+RUN_DIAGNOSTICS  2026-12-27 12:07:15
 python      : /opt/anaconda3/bin/python
 working dir : /Users/L03514594/Library/CloudStorage/OneDrive-InstitutoTecnologicoydeEstudiosSuperioresdeMonterrey/ENERGY_MODELS/PyPSA/Nature_energy/GlobalGasModel
 run_model   : /Users/L03514594/Library/CloudStorage/OneDrive-InstitutoTecnologicoydeEstudiosSuperioresdeMonterrey/ENERGY_MODELS/PyPSA/Nature_energy/GlobalGasModel/run_model.py
@@ -14,9 +14,9 @@ INPUT CHECK
 ============================================================
 ============================================================
 OUTPUT CHECK  (from /Users/L03514594/Library/CloudStorage/OneDrive-InstitutoTecnologicoydeEstudiosSuperioresdeMonterrey/ENERGY_MODELS/PyPSA/Nature_energy/GlobalGasModel/outputs/regional_balance.csv)
-  EUROPE 2045 production (Norway) : 187   (expected ~188, NOT 0)
-  USA 2025 production             : 1119   (expected ~1075)
-  Max |Residual|                  : 4.57e-08   (expected ~0)
+  EUROPE 2050 production          : 108   (expected > 100, NOT 0)
+  USA 2025 production             : 1119   (expected ~1000-1100)
+  Max |Residual|                  : 1.15e-07   (expected ~0)
   Total slack                     : 0.0   (expected ~0)
   >>> OUTPUT IS CORRECT <<<
 ============================================================

@@ -50,7 +50,9 @@ def plot_us_lng_destinations():
     years = piv.index.astype(int).tolist()
     order = piv.sum().sort_values(ascending=False).index.tolist()
 
-    fig, ax = plt.subplots(figsize=(7.2, 4.6))
+    from src._nature_style import apply_nature_style
+    apply_nature_style()
+    fig, ax = plt.subplots(figsize=(5.6, 3.6))
     bottom = np.zeros(len(years))
     for d in order:
         vals = piv[d].values
@@ -61,23 +63,11 @@ def plot_us_lng_destinations():
     ax.set_xlabel("Year")
     ax.set_ylabel("US LNG exports (BCM yr$^{-1}$)")
     ax.set_ylim(0, max(bottom) * 1.28 + 2)
-    ax.set_title("US LNG exports by destination")
-    ax.legend(frameon=False, fontsize=9, loc="upper right")
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
+    ax.legend(loc="upper right")
     ax.grid(axis="y", alpha=0.25)
-    fig.text(0.015, -0.02,
-             "US LNG serves Europe (declining), Latin America, and a contracted "
-             "floor to NE Asia (Japan/Korea long-term SPAs). It does not "
-             "competitively reach the Chinese coal-switching market under present-day "
-             "economics—delivered US LNG neither undercuts Asian coal nor beats "
-             "incumbent suppliers (Qatar, Australia, Russia). Freed US gas reaches "
-             "China only above the leakage threshold.",
-             ha="left", va="top", fontsize=7, color="#666666", wrap=True)
     fig.tight_layout()
     out = os.path.join(_FIG, "F5_us_lng_destinations")
     fig.savefig(out + ".png", dpi=300, bbox_inches="tight")
-    fig.savefig(out + ".pdf", bbox_inches="tight")
     plt.close(fig)
     print("wrote", out + ".png")
     print(piv.round(0).to_string())

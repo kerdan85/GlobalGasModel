@@ -15,6 +15,8 @@ from src.apply_scenario import apply_scenario
 from src.solve import solve
 from src.experiment_core import solve_case
 from src.export_results import export_results
+from src._nature_style import apply_nature_style
+apply_nature_style()   # Nature styling + robust savefig (local-write-then-copy)
 from src.plot_results import plot_results
 from src.plot_north_america import plot_north_america
 from src.plot_world_flows import plot_world_flows
@@ -140,12 +142,13 @@ _diag("=" * 60)
 _diag(f"OUTPUT CHECK  (from {os.path.abspath(f'{OUTPUT_DIR}/regional_balance.csv')})")
 try:
     rb = pd.read_csv(f"{OUTPUT_DIR}/regional_balance.csv")
-    nor45 = rb.query("Year==2045 and Region=='EUROPE'")["Production"].iloc[0]
-    usa25 = rb.query("Year==2025 and Region=='USA'")["Production"].iloc[0]
+    _y0, _y1 = int(rb["Year"].min()), int(rb["Year"].max())
+    nor45 = rb.query("Year==@_y1 and Region=='EUROPE'")["Production"].iloc[0]
+    usa25 = rb.query("Year==@_y0 and Region=='USA'")["Production"].iloc[0]
     max_resid = rb["Residual"].abs().max()
     tot_slack = rb["Slack"].sum()
-    _diag(f"  EUROPE 2045 production (Norway) : {nor45:.0f}   (expected ~188, NOT 0)")
-    _diag(f"  USA 2025 production             : {usa25:.0f}   (expected ~1075)")
+    _diag(f"  EUROPE {_y1} production          : {nor45:.0f}   (expected > 100, NOT 0)")
+    _diag(f"  USA {_y0} production             : {usa25:.0f}   (expected ~1000-1100)")
     _diag(f"  Max |Residual|                  : {max_resid:.2e}   (expected ~0)")
     _diag(f"  Total slack                     : {tot_slack:.1f}   (expected ~0)")
     # A genuine pass requires: Norway alive, US actually producing (not on

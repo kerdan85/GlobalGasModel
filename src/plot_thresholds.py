@@ -1,17 +1,19 @@
 # ==========================================================
 # plot_thresholds.py
 #
-# Builds Fig. "ESL_thresholds": leakage as a THRESHOLD phenomenon along the
-# two forces that move delivered US LNG across the coal-parity wall:
+# Builds Fig. "ESL_thresholds" (file name kept for the LaTeX bundle): leakage
+# as a DOSE-RESPONSE to the two forces that carry delivered US LNG past the
+# coal-parity price:
 #   (a) the reliability premium  (from outputs/esl_results_by_regime.csv)
 #   (b) a carbon price on coal   (from outputs/carbon_sweep.csv)
 #
-# Each panel shows the individual-year points (2035-2045) and their mean, with
-# the below-threshold region shaded. The wide above-threshold spread is shown
-# honestly -- it is the evidence that leakage is a conditional switch, not a
-# single number.
+# Line  = cumulative leakage share, integral(leak)/integral(displaced), 2025-2050
+# Band  = interquartile range of the single-year leakage shares
+# Dots  = single-year shares (panel a; panel b if carbon_sweep_years.csv exists)
+# The single-year spread is shown honestly: which year a marginal market tips
+# is not robust, the cumulative share is.
 #
-#   python src/plot_thresholds.py
+#   runfile("src/plot_thresholds.py", wdir=os.getcwd())
 # Output: outputs/figures/ESL_thresholds.png
 # ==========================================================
 
@@ -20,15 +22,13 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from src._nature_style import apply_nature_style
+from src.yeartab import cumulative_share
+apply_nature_style()
 
-PT = "#D85A30"      # individual-year points (coral)
-MEAN = "#185FA5"    # mean line (blue)
-SHADE = "0.85"      # below-threshold shading
-
-# below-threshold extents (premium $/MMBtu ; carbon price $/tCO2)
-PREMIUM_THRESHOLD = 1.5
-CARBON_THRESHOLD = 20.0
-YEAR_COLS = ["ESL_2035", "ESL_2040", "ESL_2045"]
+PT = "#B9B4AA"      # single-year points
+MEAN = "#8E4B3A"    # cumulative line
+BAND = "#C99A86"    # interquartile band
 
 
 def _root():
@@ -45,57 +45,58 @@ def _p(*parts):
     return os.path.join(_root(), *parts)
 
 
+def _cum(g):
+    return cumulative_share(g)
+
+
+def _panel(ax, long, xcol, xlabel, letter, summary=None):
+    """long: per-year ledger with column xcol; summary: optional table with
+    xcol, cum_ESL, ESL_p25, ESL_p75 (used when the per-year file is absent)."""
+    if long is not None:
+        act = long[long["Displaced"] > 0.5]
+        ax.scatter(act[xcol], act["ESL_pct"].clip(-5, 105), color=PT, s=7, lw=0,
+                   zorder=2, label="single years")
+        xs = sorted(long[xcol].unique())
+        cum = [_cum(long[long[xcol] == x]) for x in xs]
+        q = act.groupby(xcol)["ESL_pct"].quantile([0.25, 0.75]).unstack().reindex(xs)
+        lo, hi = q[0.25].values, q[0.75].values
+    else:
+        s = summary.sort_values(xcol)
+        xs, cum, lo, hi = s[xcol].values, s["cum_ESL"].values, s["ESL_p25"].values, s["ESL_p75"].values
+    ax.fill_between(xs, lo, hi, color=BAND, alpha=0.35, lw=0, zorder=1,
+                    label="interquartile range of years")
+    ax.plot(xs, cum, "o-", color=MEAN, lw=1.6, ms=3.5, zorder=4,
+            label="cumulative, 2025\u20132050")
+    ax.axhline(0, color="black", lw=0.5)
+    ax.set_ylim(-5, 105)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel("Energy Sovereignty Leakage (%)")
+    ax.set_title(letter, loc="left", fontweight="bold")
+
+
 def plot_thresholds():
     os.makedirs(_p("outputs", "figures"), exist_ok=True)
-    fig, ax = plt.subplots(1, 2, figsize=(11, 4.4))
+    fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.0))
 
-    # ---- panel a: ESL vs reliability premium -------------------------
     fa = _p("outputs", "esl_results_by_regime.csv")
     if os.path.exists(fa):
-        d = pd.read_csv(fa)
-        late = d[d["Year"] >= 2035]
-        ax[0].axvspan(late["reliability_premium"].min() - 0.1, PREMIUM_THRESHOLD,
-                      color=SHADE, alpha=0.5, zorder=0)
-        ax[0].scatter(late["reliability_premium"], late["ESL_pct"],
-                      color=PT, alpha=0.6, s=30, zorder=3, label="individual years")
-        m = (late.groupby("reliability_premium")["ESL_pct"].mean()
-             .reset_index().sort_values("reliability_premium"))
-        ax[0].plot(m["reliability_premium"], m["ESL_pct"], "o-",
-                   color=MEAN, lw=2.3, ms=6, zorder=4, label="mean 2035-45")
-        ax[0].text(0.3, ax[0].get_ylim()[1] * 0.92, "below\nthreshold",
-                   fontsize=8, color="0.4", va="top")
+        _panel(ax[0], pd.read_csv(fa), "reliability_premium",
+               "Reliability premium (\\$/MMBtu)", "a")
+        ax[0].legend(loc="upper left", frameon=False)
     else:
         ax[0].text(0.5, 0.5, "esl_results_by_regime.csv\nnot found",
                    ha="center", va="center", transform=ax[0].transAxes)
-    ax[0].axhline(0, color="black", lw=0.6)
-    ax[0].set_xlabel("reliability premium ($/MMBtu)")
-    ax[0].set_ylabel("Energy Sovereignty Leakage (%)")
-    ax[0].set_title("a  Reliability premium", loc="left", fontweight="bold")
-    ax[0].grid(alpha=0.3)
-    ax[0].legend(fontsize=8, frameon=False)
 
-    # ---- panel b: ESL vs carbon price --------------------------------
-    fb = _p("outputs", "carbon_sweep.csv")
-    if os.path.exists(fb):
-        c = pd.read_csv(fb).sort_values("carbon_price_USD_tCO2")
-        xs = c["carbon_price_USD_tCO2"]
-        ax[1].axvspan(xs.min() - 1, CARBON_THRESHOLD, color=SHADE, alpha=0.5, zorder=0)
-        for col in YEAR_COLS:
-            if col in c.columns:
-                ax[1].scatter(xs, c[col], color=PT, alpha=0.6, s=30, zorder=3)
-        ax[1].plot(xs, c["mean_ESL_2035_45"], "o-",
-                   color=MEAN, lw=2.3, ms=6, zorder=4, label="mean 2035-45")
-        ax[1].text(3, ax[1].get_ylim()[1] * 0.92, "below\nthreshold",
-                   fontsize=8, color="0.4", va="top")
+    fb, fby = _p("outputs", "carbon_sweep.csv"), _p("outputs", "carbon_sweep_years.csv")
+    if os.path.exists(fby):
+        _panel(ax[1], pd.read_csv(fby), "carbon_price_USD_tCO2",
+               "Carbon price on coal (\\$/tCO$_2$)", "b")
+    elif os.path.exists(fb):
+        _panel(ax[1], None, "carbon_price_USD_tCO2",
+               "Carbon price on coal (\\$/tCO$_2$)", "b", summary=pd.read_csv(fb))
     else:
         ax[1].text(0.5, 0.5, "carbon_sweep.csv\nnot found",
                    ha="center", va="center", transform=ax[1].transAxes)
-    ax[1].axhline(0, color="black", lw=0.6)
-    ax[1].set_xlabel(r"carbon price (\$/tCO$_2$)")
-    ax[1].set_ylabel("Energy Sovereignty Leakage (%)")
-    ax[1].set_title("b  Carbon price on coal", loc="left", fontweight="bold")
-    ax[1].grid(alpha=0.3)
-    ax[1].legend(fontsize=8, frameon=False)
 
     plt.tight_layout()
     out = _p("outputs", "figures", "ESL_thresholds.png")

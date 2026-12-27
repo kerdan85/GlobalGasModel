@@ -6,9 +6,49 @@
 # Iran. All non-pinned links/generators grow with SupplyGrowth.
 # ==========================================================
 
+import os
 import pandas as pd
 
+from src import config
+from src.yeartab import row_value, dict_value, table_row
 from src.config import (SCENARIO, US_PRODUCERS, US_PLATEAU, US_LNG_ENDOGENOUS)
+
+_OUTLOOK_CSV = "data/supply_outlook.csv"
+_CONTRACTS_CSV = "data/contracts.csv"
+
+
+def _year_table(path, key):
+    """Read a Name/Route x year table (comment lines start with #)."""
+    if not os.path.exists(path):
+        return None
+    return pd.read_csv(path, comment="#").set_index(key)
+
+
+def apply_supply_outlook(n, year, table):
+    """Explicit capacity paths that replace the generic SupplyGrowth factor."""
+    for name, row in table.iterrows():
+        val = row_value(row, year)
+        if row["Kind"] == "generator" and name in n.generators.index:
+            n.generators.loc[name, "p_nom"] = val
+            n.generators.loc[name, "p_nom_max"] = val
+        elif row["Kind"] == "link" and name in n.links.index:
+            n.links.loc[name, "p_nom"] = val
+
+
+def apply_contracts(n, year, table):
+    """Minimum flows on contracted routes (market_mode == 'contracts')."""
+    for route, row in table.iterrows():
+        if route not in n.links.index:
+            continue
+        floor = row_value(row, year)
+        pnom = float(n.links.loc[route, "p_nom"])
+        if floor <= 0:
+            n.links.loc[route, "p_min_pu"] = 0.0
+            continue
+        if pnom < floor:
+            n.links.loc[route, "p_nom"] = floor
+            pnom = floor
+        n.links.loc[route, "p_min_pu"] = min(1.0, floor / pnom)
 
 # Contracted LNG that runs at ~full capacity (must-run, p_min_pu).
 # Only used in the legacy (non-endogenous) configuration.
@@ -17,6 +57,8 @@ US_LNG_UTIL = 1.0
 # Reference-case Mexico: keeps importing US gas (no shale build-out).
 REF_MEX_SHALE = 3      # negligible Mexican shale
 REF_US_MEXICO = 66     # US->Mexico pipeline stays at ~real 2024 level
+REF_US_MEXICO_REVISED = 100    # non-binding: imports follow demand (revised)
+MEX_SHALE_CAPITAL_REVISED = 2.0  # capital adder on Mexican shale (revised)
 
 # ---- per-year route capacities (BCM) ----
 # US LNG destination ramp (Europe/LatAm capped so US LNG also reaches Asia)
@@ -74,7 +116,7 @@ IRAN_EXPORT = dict(IRAN_CHINA=25, IRAN_SOUTH_ASIA=20, IRAN_SOUTHEAST_ASIA=0)
 # lets the sovereignty counterfactual re-export Mexico's freed gas (the leakage
 # channel): a flat/binding cap forces lng_ref == lng_sov and suppresses leakage
 # artificially. The model still only builds UP TO these ceilings when economic.
-US_LIQ_CAP = {2025: 150, 2030: 280, 2035: 400, 2040: 520, 2045: 640}
+US_LIQ_CAP = {2025: 150, 2030: 280, 2035: 400, 2040: 520, 2045: 640, 2050: 720}
 
 # Links set explicitly (do NOT scale with the generic SupplyGrowth factor).
 PINNED_LINKS = {
@@ -90,27 +132,33 @@ PINNED_LINKS = {
 PINNED_GENS = {"MEX_CONV", "MEX_SHALE"}
 
 
-def apply_scenario(n, year, scenario=None, us_plateau=None):
+def apply_scenario(n, year, scenario=None, us_plateau=None,
+                   market_mode=None, calibration=None):
 
     scenario = scenario or SCENARIO
     if us_plateau is None:
         us_plateau = US_PLATEAU
     scenarios = pd.read_csv("data/scenarios.csv")
-    s = scenarios[scenarios["Year"] == year].iloc[0]
+    s = table_row(scenarios, year)
     g = float(s["SupplyGrowth"])
+    calibration = calibration or getattr(config, "CALIBRATION", "paper_v1")
+    market_mode = market_mode or getattr(config, "MARKET_MODE", "leastcost")
+    revised = (calibration == "revised")
+    outlook = _year_table(_OUTLOOK_CSV, "Name") if revised else None
+    fixed = set(outlook.index) if outlook is not None else set()
 
     # --- global supply-capacity growth (2025 = 1.0) ---
     # US producers are held at a PLATEAU (not grown) when us_plateau=True, so
     # US supply is constrained — the condition under which sovereignty leaks.
     for gen in n.generators.index:
-        if gen in PINNED_GENS or gen.endswith("_slack") or gen.endswith("_coal"):
+        if gen in PINNED_GENS or gen in fixed or gen.endswith("_slack") or gen.endswith("_coal"):
             continue
         if us_plateau and gen in US_PRODUCERS:
             continue
         n.generators.loc[gen, "p_nom"]     *= g
         n.generators.loc[gen, "p_nom_max"] *= g
     for link in n.links.index:
-        if link in PINNED_LINKS:
+        if link in PINNED_LINKS or link in fixed:
             continue
         n.links.loc[link, "p_nom"] *= g
 
@@ -123,7 +171,11 @@ def apply_scenario(n, year, scenario=None, us_plateau=None):
     #   reference:   Mexico keeps importing US gas, no shale build-out
     if scenario == "reference":
         mex_shale_cap = REF_MEX_SHALE
-        us_mexico_cap = REF_US_MEXICO
+        # revised calibration: the reference pipeline is NOT capped at the 2024
+        # flow -- imports grow with Mexican demand (cross-border capacity far
+        # exceeds flows). With the old 66 BCM cap the reference case itself ran
+        # short of gas in the 2040s, which distorted the Mexican comparison.
+        us_mexico_cap = REF_US_MEXICO_REVISED if revised else REF_US_MEXICO
     else:  # sovereignty
         mex_shale_cap = s["MexicoShaleCap"]
         us_mexico_cap = s["USMexicoLimit"]
@@ -139,6 +191,11 @@ def apply_scenario(n, year, scenario=None, us_plateau=None):
     if "MEX_SHALE" in n.generators.index:
         n.generators.loc["MEX_SHALE", "p_nom"]     = mex_shale_cap
         n.generators.loc["MEX_SHALE", "p_nom_max"] = mex_shale_cap
+        if revised:
+            # all-in Mexican shale cost ~ marginal 4 + capital 2 = ~6 $/MMBtu
+            # (the generic SHALE capital cost of 15 acts as +15 $/MMBtu in a
+            # single-snapshot model and priced Mexican demand out at ~$19)
+            n.generators.loc["MEX_SHALE", "capital_cost"] = MEX_SHALE_CAPITAL_REVISED
 
     # --- US LNG export capacity ---
     if US_LNG_ENDOGENOUS:
@@ -148,53 +205,65 @@ def apply_scenario(n, year, scenario=None, us_plateau=None):
         # unconstrained ~415 BCM. Destination/shipping routes are kept ample so
         # liquefaction (not shipping) remains the binding constraint.
         if "USA_US_LNG" in n.links.index:
-            n.links.loc["USA_US_LNG", "p_nom_max"] = US_LIQ_CAP[year]
-        for nm in US_LNG_DEST[year]:
+            n.links.loc["USA_US_LNG", "p_nom_max"] = dict_value(US_LIQ_CAP, year)
+        for nm in dict_value(US_LNG_DEST, year):
             if nm in n.links.index:
                 n.links.loc[nm, "p_nom"] = 500
     else:
         if "USA_US_LNG" in n.links.index:
             n.links.loc["USA_US_LNG", "p_nom"]    = s["USLNGCap"]
             n.links.loc["USA_US_LNG", "p_min_pu"] = US_LNG_UTIL
-        for nm, cap in US_LNG_DEST[year].items():
+        for nm, cap in dict_value(US_LNG_DEST, year).items():
             if nm in n.links.index:
                 n.links.loc[nm, "p_nom"] = cap
 
     # --- Contracted US LNG floor to NE Asia (Japan + Korea long-term SPAs) ---
     # Applied in both configurations; p_min_pu set from the route's current p_nom
     # so at least the contracted volume must flow, while leaving headroom above.
-    if "US_LNG_NORTHEAST_ASIA" in n.links.index:
+    # (paper_v1 only: under the revised calibration all floors live in contracts.csv)
+    if not revised and "US_LNG_NORTHEAST_ASIA" in n.links.index:
         pnom = n.links.loc["US_LNG_NORTHEAST_ASIA", "p_nom"]
         if pnom and pnom > 0:
             n.links.loc["US_LNG_NORTHEAST_ASIA", "p_min_pu"] = min(
-                1.0, US_LNG_NEASIA_CONTRACT[year] / pnom)
+                1.0, dict_value(US_LNG_NEASIA_CONTRACT, year) / pnom)
 
     # --- Canada west-coast LNG to Asia ---
-    for nm, cap in CANADA_LNG[year].items():
+    for nm, cap in dict_value(CANADA_LNG, year).items():
         if nm in n.links.index:
             n.links.loc[nm, "p_nom"] = cap
 
     # --- Sub-Saharan Africa LNG to Asia ---
-    for nm, cap in SUBSAH_ASIA[year].items():
+    for nm, cap in dict_value(SUBSAH_ASIA, year).items():
         if nm in n.links.index:
             n.links.loc[nm, "p_nom"] = cap
 
     # --- Russia: Power of Siberia pipeline + Arctic LNG (must-run) + EU LNG ---
     if "RUSSIA_CHINA" in n.links.index:
-        n.links.loc["RUSSIA_CHINA", "p_nom"] = RUSSIA_CHINA_CAP[year]
+        n.links.loc["RUSSIA_CHINA", "p_nom"] = dict_value(RUSSIA_CHINA_CAP, year)
     if "RUSSIA_NORTHEAST_ASIA" in n.links.index:
-        n.links.loc["RUSSIA_NORTHEAST_ASIA", "p_nom"]    = RUSSIA_NEASIA_LNG[year]
-        n.links.loc["RUSSIA_NORTHEAST_ASIA", "p_min_pu"] = 1.0   # contracted Sakhalin/Arctic
+        n.links.loc["RUSSIA_NORTHEAST_ASIA", "p_nom"]    = dict_value(RUSSIA_NEASIA_LNG, year)
+        if not revised:
+            n.links.loc["RUSSIA_NORTHEAST_ASIA", "p_min_pu"] = 1.0   # contracted Sakhalin/Arctic
     if "RUSSIA_EUROPE_LNG" in n.links.index:
-        n.links.loc["RUSSIA_EUROPE_LNG", "p_nom"] = RUSSIA_EU_LNG[year]
+        n.links.loc["RUSSIA_EUROPE_LNG", "p_nom"] = dict_value(RUSSIA_EU_LNG, year)
 
     # --- Central Asia -> China pipeline (realistic level) ---
     if "TURKMENISTAN_CHINA" in n.links.index:
-        n.links.loc["TURKMENISTAN_CHINA", "p_nom"] = TURKM_CHINA_CAP[year]
+        n.links.loc["TURKMENISTAN_CHINA", "p_nom"] = dict_value(TURKM_CHINA_CAP, year)
 
     # --- Iran: sanctioned export ceiling ---
     for nm, cap in IRAN_EXPORT.items():
         if nm in n.links.index:
             n.links.loc[nm, "p_nom"] = cap
+
+    # --- revised calibration: explicit supply/capacity outlook (overrides above) ---
+    if outlook is not None:
+        apply_supply_outlook(n, year, outlook)
+
+    # --- market structure: least-cost benchmark vs contract-constrained ---
+    if revised and market_mode == "contracts":
+        contracts = _year_table(_CONTRACTS_CSV, "Route")
+        if contracts is not None:
+            apply_contracts(n, year, contracts)
 
     return n

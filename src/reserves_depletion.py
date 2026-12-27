@@ -122,7 +122,7 @@ def reserves_depletion_report():
               for p in reg_tot.pct_proved]
     ax1.barh(reg_tot.Region, reg_tot.pct_proved, color=colors)
     ax1.axvline(100, color="black", lw=1, ls="--")
-    ax1.set_xlabel("Cumulative 2025–2045 extraction as % of PROVED reserves")
+    ax1.set_xlabel("Cumulative 2025–2050 extraction as % of PROVED reserves")
     ax1.set_title("Reserve drawdown by region\n(red >100% = proved exhausted, taps potential)")
     ax1.grid(axis="x", alpha=0.3)
 
@@ -130,7 +130,7 @@ def reserves_depletion_report():
     rpcol = ["#b22222" if v < 25 else "#e0a030" if v < 50 else "#3a7d44" for v in rp.rp_total]
     ax2.barh(rp.Region, rp.rp_total, color=rpcol)
     ax2.axvline(25, color="black", lw=1, ls="--")
-    ax2.set_xlabel("Reserves-to-production at 2045 rate, proved+potential (years)")
+    ax2.set_xlabel("Reserves-to-production at 2050 rate, proved+potential (years)")
     ax2.set_title("Years of remaining cover\n(red <25 yrs = under pressure)")
     ax2.grid(axis="x", alpha=0.3)
     plt.suptitle("Gas reserve depletion & regions under pressure (real reserves)",

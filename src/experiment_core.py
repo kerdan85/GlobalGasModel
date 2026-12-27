@@ -15,6 +15,7 @@
 import pandas as pd
 
 from src import config
+from src.yeartab import integrate, cumulative_share
 from src.build_network import build_network
 from src.apply_scenario import apply_scenario
 from src.solve import solve
@@ -67,7 +68,9 @@ def diag(n):
 
 def solve_case(year, scenario, p, built, coalswitch_override=None):
     n = build_network(year, coalswitch_override=coalswitch_override)
-    n = apply_scenario(n, year, scenario=scenario)
+    n = apply_scenario(n, year, scenario=scenario,
+                       market_mode=p.get("market_mode"),
+                       calibration=p.get("calibration"))
 
     # US liquefaction as a rising marginal-cost supply curve: replaces the
     # single hard-capped USA->US_LNG link so the sovereignty case can expand
@@ -157,7 +160,7 @@ def solve_case(year, scenario, p, built, coalswitch_override=None):
 def run_counterfactual(p=None, years=None):
     """Reference vs sovereignty over all years; returns a tidy DataFrame."""
     p = dict(p or {})
-    years = years or config.YEARS
+    years = years or getattr(config, "ESL_YEARS", config.YEARS)
     mrate = p.get("methane_rate", config.US_METHANE_RATE)
     lpen = p.get("lng_penalty", config.LNG_EMIS_PENALTY)
 
@@ -176,8 +179,9 @@ def run_counterfactual(p=None, years=None):
         mex_loss = ds["mex_sub"] - dr["mex_sub"]
         leak = d_gas_raw + mex_loss
         d_coal = dr["coal"] - ds["coal"]
-        esl = (leak / disp * 100.0) if disp > 1e-6 else 0.0
-        esl_raw = (d_gas_raw / disp * 100.0) if disp > 1e-6 else 0.0
+        # per-year ratios are undefined when (almost) nothing is displaced
+        esl = (leak / disp * 100.0) if disp > 0.5 else 0.0
+        esl_raw = (d_gas_raw / disp * 100.0) if disp > 0.5 else 0.0
         # emissions ledger uses the leaked (re-exported) gas
         e100 = leak * gas_lca("GWP100", mrate, lpen) - d_coal * config.COAL_CO2["GWP100"]
         e20 = leak * gas_lca("GWP20", mrate, lpen) - d_coal * config.COAL_CO2["GWP20"]
@@ -192,7 +196,24 @@ def run_counterfactual(p=None, years=None):
     return pd.DataFrame(rows)
 
 
-def headline_esl(df, from_year=2035):
-    """Mean ESL over the years where leakage matters (default >=2035)."""
-    sub = df[df["Year"] >= from_year]
-    return float(sub["ESL_pct"].mean()) if len(sub) else float("nan")
+def headline_esl(df, from_year=None):
+    """Headline leakage: CUMULATIVE share over the model horizon,
+    100 * integral(leaked) / integral(displaced), integrating the solved years
+    by the trapezoid rule. Volume-weighted, so it is not distorted by years in
+    which little gas is displaced, and stable to the year grid."""
+    sub = df if from_year is None else df[df["Year"] >= from_year]
+    return float(cumulative_share(sub))
+
+
+def esl_summary(df):
+    """Summary statistics of one counterfactual run (for sweep tables)."""
+    act = df[df["Displaced"] > 0.5]
+    q = act["ESL_pct"].quantile if len(act) else (lambda x: float("nan"))
+    return dict(cum_ESL=round(headline_esl(df), 1),
+                mean_leak_BCM=round(float(act["leak"].mean()) if len(act) else 0.0, 1),
+                cum_displaced_BCM=round(integrate(df["Year"], df["Displaced"]), 1),
+                cum_leak_BCM=round(integrate(df["Year"], df["leak"]), 1),
+                ESL_p25=round(float(q(0.25)), 1), ESL_median=round(float(q(0.5)), 1),
+                ESL_p75=round(float(q(0.75)), 1),
+                cum_dE_GWP100=round(integrate(df["Year"], df["dE_GWP100"]), 1),
+                cum_dE_GWP20=round(integrate(df["Year"], df["dE_GWP20"]), 1))

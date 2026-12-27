@@ -880,3 +880,167 @@ SI intro sentence + plot_us_lng_destinations.py docstring/footnote to the new
 narrative (US LNG serves Europe/LatAm/contracted NE Asia, but not the Chinese
 coal-switch market under present prices = the ESL point). Main text unaffected
 (no US-LNG-not-Asia claim there). DONE.
+
+---
+## cont.30 — Revised calibration + market-structure switch (2026-12-26)
+Trigger: IGK spotted odd 2045 flows (Qatar leaving Europe). Trace found INPUT errors,
+not just missing contracts: Latin America had zero production (only extendable
+ARG_SHALE, never built) and imported 137-182 BCM; Gulf States exported 160-325 BCM
+(real ~20); Sub-Saharan Africa 160-200 (real ~38); Iran exported to China/South Asia.
+New, all gated so the first-draft numbers still reproduce exactly:
+- `src/config.py`: `CALIBRATION = "paper_v1" | "revised"` (default paper_v1),
+  `MARKET_MODE = "leastcost" | "contracts"` (used only when revised).
+- `data/supply_outlook.csv`: explicit capacity paths (exporters = regional demand +
+  observed/announced exports; Norway, other Europe, Latin America, SE Asia; link caps).
+- `data/contracts.csv`: minimum flows on established routes with roll-off.
+- `src/apply_scenario.py`: `apply_supply_outlook`, `apply_contracts`; old hard-coded
+  floors (US->NE Asia, Russia->NE Asia must-run) apply only under paper_v1.
+- `src/experiment_core.py`: `p["calibration"]`, `p["market_mode"]` overrides.
+- New zero-capacity rows (inert under paper_v1): nodes EUROPE_OTHER, LATAM_CONV;
+  links MIDDLE_EAST_NORTHEAST_ASIA, SEA_DOM_NORTHEAST_ASIA, SEA_DOM_CHINA.
+- `run_market_modes.py`: central + premium + carbon sweeps for both modes ->
+  outputs/market_modes_*.csv (does not touch paper outputs).
+Sandbox check (numpy QP stand-in for PyPSA; reproduces the Gurobi esl_results.csv of
+the draft exactly under paper_v1): revised/leastcost mean ESL 2035-45 = 20.3%
+(8.5/32.8/16.2/11.8 by year from 2030); revised/contracts = 6.5% (5.1/0/8.7/10.8).
+Carbon sweep similar in both modes: ~40% at $21/t, ~68% at $37/t. Premium 0 gives ~21%
+in both, i.e. NO clean "zero below threshold". Even under paper_v1, dropping only the two
+hard-coded floors moves ESL_2035 from 1.5% to 29% -> the ~1.7% central value is fragile.
+STATUS: awaiting IGK decision on adopting the revised calibration (changes headline
+narrative). Route floors / outlook values are approximations -> verify vs GIIGNL/EI.
+Also found: X1/X2/X4, Y1/Y2 candidate figures (src/plot_extra_analyses.py,
+src/plot_fancy.py), run_phase_diagram.py; conceptual Fig 1 added then removed.
+
+---
+## cont.31 — Revised calibration ADOPTED; horizon 2027-2047; cumulative ESL (2026-12-26)
+IGK decision: adopt the revised calibration as the paper baseline, horizon 2027-2047.
+Code (all run end-to-end in the sandbox stand-in; awaiting IGK's official Gurobi run):
+- `config.py`: `CALIBRATION="revised"`, `MARKET_MODE="contracts"`,
+  `YEARS=[2027,2032,2037,2042,2047]` (snapshots for base run / maps),
+  `ESL_YEARS=2027..2047 every 2nd year` (counterfactual grid).
+- `src/yeartab.py` (new): interpolation of all year-anchored inputs (demand, coal
+  switch, scenarios, LNG caps, outlook, contracts) so any year can be solved;
+  `integrate`, `cumulative_share`.
+- HEADLINE METRIC CHANGED: `headline_esl` = cumulative share
+  100*integral(leak)/integral(Displaced) over 2027-2047 (trapezoid). Reason: single-year
+  ESL is not robust (which year a marginal market tips moves with tiny input changes;
+  5-yr snapshot means ranged 4-48% for one case) while the cumulative share agrees
+  between annual and biennial grids within ~2 pp. `esl_summary()` gives cum_ESL,
+  cum volumes, IQR of single years. Per-year ESL set to 0 when Displaced < 0.5 BCM.
+- Drivers updated: run_esl, run_carbonsweep (+ carbon_sweep_years.csv long file),
+  run_market_modes, run_phase_diagram, run_highleak, run_experiments, run_model
+  diagnostics; scenario_matrix, lca_link default years.
+- Plots updated: plot_thresholds (now dose-response: cumulative line + IQR band +
+  single-year dots; file name ESL_thresholds.png kept), plot_extra_analyses (X1/X2/X4
+  cumulative), plot_fancy (Y1 first/last year, Y2 cumulative Sankey), plot_phase_diagram,
+  region panels / terminals / reserves labels, GGR G3 default year.
+- `src/validation.py` FIXED: (i) coal-switch loads were never removed in the back-cast
+  (endswith name test never matched); (ii) "China imports" counted links from China's own
+  producers; (iii) now uses outlook 2025 producer capacities + the baseline reliability
+  premium and quadratic cost. Sandbox: MAE 9.3% ex-China (US prod +1..11%, US-Mexico
+  +10..37%, Norway +4..14%; US LNG sits at the imposed historical cap = weak test);
+  China imports now -12..-62% (was +257..+321% from the bug). SI validation text must change.
+- Hormuz: supply_outlook/contracts carry a 2027 column (Qatar 136 BCM; reduced Qatar floors).
+Sandbox numbers (stand-in solver; TO BE CONFIRMED by Gurobi run):
+- Central (premium 1.0, no carbon price): cumulative ESL 15.5% = 110 of 707 BCM displaced.
+- Carbon price on coal: 15 / 15 / 26 / 28 / 38 / 42 / 50 / 55 / 56 % at
+  $0/5/11/16/21/26/32/37/42 per tCO2  -> dose-response, NOT a zero-then-switch threshold.
+- Reliability premium 0/0.5/1/1.5/2/2.5: 15 / 25 / 16 / 20 / 28 / 40 % (noisy +-5 pp below 2).
+- Least-cost vs contracts: 13.4 vs 15.5% central; same carbon response -> contracts shape
+  baseline flows, not leakage.
+- Lifecycle-complete carbon price holds ESL at ~15-23% (0.6% at $60) vs 57% coal-only.
+- MC (4 samples only in sandbox). Toggle: no quadratic 3.9%, no elastic demand 21%.
+- ESL is INVARIANT to Mexican shale capital cost (15 -> 0: 15.2% unchanged); only the
+  "Mexican demand priced out" share moves (204 -> ~0 BCM summed). SHALE CapitalCost=15 in a
+  single-snapshot model acts as +$15/MMBtu, so Mexico's price hits ~$19 and >half the
+  displaced volume is lost demand. Flagged to IGK; input left unchanged.
+- Net-emissions sign differs between the model ledger (dE>0) and the 1:1 marginal ledger
+  (negative at 2.5% methane): resolve in the manuscript rewrite.
+PENDING after IGK's run: rewrite abstract/results/SI/cover letter (threshold -> dose-response,
+2027-2047, new numbers, 2026 Hormuz closure), README + CALIBRATION_NOTES, latex/ sync,
+decide on SI logit figure (stale under revised calibration), verify contract/outlook
+values vs GIIGNL / Energy Institute.
+
+---
+## cont.32 — Official Gurobi run confirms cont.31; Mexico-side fix (2026-12-26)
+IGK's full run (Gurobi 13.0.2) reproduced the sandbox numbers: central cumulative ESL 15.5%
+(110 of 707 BCM); carbon sweep 15.5/15.4/26.1/27.8/37.8/41.5/49.6/54.5/56.3% at
+$0..42/tCO2; least-cost 14.1%; validation MAE 9.3% ex-China; complete pricing 15.5..0.6%
+vs 56.8% coal-only at $60; MC median 17.4% (5-95%: 5.1-39.0, n=200); toggles 11.6/21.0/15.5/4.3.
+Two problems found in that run, both fixed (IGK approved; RERUN PENDING):
+1. Mexican shale: generic SHALE CapitalCost 15 acts as +$15/MMBtu in a single snapshot ->
+   Mexican price ~$19, >half of displaced gas was lost demand. Now (revised calibration only)
+   `MEX_SHALE_CAPITAL_REVISED = 2.0` in apply_scenario (ARG_SHALE untouched, technology.csv
+   unchanged). All-in ~6-7 $/MMBtu.
+   With a realistic shale cost the REFERENCE case turned out to be gas-short in the 2040s
+   (pipeline capped at 66 BCM while demand grows to ~120): ref price $7-9, premium negative.
+   So `REF_US_MEXICO_REVISED = 100` (non-binding; imports follow demand, 62 -> 84 BCM).
+   Sandbox after both: cumulative ESL 14.9% (128 of 859 BCM displaced); carbon sweep
+   14.9/14.3/25.4/29.2/38.5/43.7/49.5/54.5/56.3; premium sweep 15.7/26.3/14.9/18.2/27.5/40.9;
+   sovereignty premium ~2.5-2.8 $/MMBtu from 2032; Mexican demand loss ~1 BCM/yr;
+   ESL_raw ~= ESL (demand-loss correction now immaterial).
+2. Uncertainty analysis was centred on us_gas_cost 2.5 while the baseline uses 2.3
+   (tornado centre 22.4% vs 15.5%). UNCERTAINTY_PARAMS us_gas_cost -> (2.0, 2.3, 3.2).
+Sandbox stand-in solver backed up (session outputs/shim_backup) after /tmp was wiped.
+
+---
+## cont.33 — Main manuscript rewritten for the revised results (2026-12-27)
+Rerun (cont.32 fixes) was interrupted by sleep during the Monte Carlo; base/ESL/carbon
+sweep/validation/scenarios/tornado finished and CONFIRM the sandbox: central cumulative ESL
+14.9% (128 of 859 BCM); carbon 14.9/14.3/25.4/29.1/38.5/43.7/49.5/54.5/56.2; premium
+15.7/26.4/14.9/18.2/27.5/41.0; tornado now centred on 14.9. Remainder resumed by IGK.
+`manuscript_nature_energy.tex` rewritten (backup of the old text in the session outputs):
+abstract (150 w), intro framing threshold -> dose-response, 2027-2047, Hormuz 2026 sentence
+(NEEDS A CITATION), all Results sections, Discussion, Methods (calibration + market structure,
+counterfactual with cumulative ESL, emissions ledger now uses MODEL coal displacement, with
+one-for-one as a bound; break-even displacement share 0.83/0.92). New main Fig. (X4 complete
+pricing, label fig:pricing) -> 8 main display items + 2 Extended Data. Main text ~2,990 words.
+Emissions (central): +120 Mt (GWP100) / +190 Mt (GWP20) cumulative; coal-displacing share
+59% central, 44% at $42/t (+630/+900 Mt).
+TO VERIFY when the resumed run ends: least-cost vs contracts gap ("within about two points"),
+complete-pricing ceiling ("at or below about 22%"), MC range, toggles. Then: SI, cover letter,
+README, CALIBRATION_NOTES, latex/ sync.
+
+---
+## cont.34 — Horizon changed to 2025-2050 (IGK decision, 2026-12-27)
+Rationale: 2025 is the calibrated, observable year (pre-Hormuz); 2050 is the standard window and
+matches "to mid-century". No 2020 back-cast (COVID year; 2018/2021/2023 back-cast kept).
+- `config.py`: `YEARS = [2025,2030,...,2050]` (snapshots = input anchor years, no interpolation),
+  `ESL_YEARS = 2025,2027,...,2049,2050` (14 solves per case).
+- 2050 column added to demand.csv, coal_switch.csv, scenarios.csv, supply_outlook.csv,
+  contracts.csv; US_LIQ_CAP / LIQ_TOTAL 2050 entries. 2050 values = continuation of the 2040-45
+  trend (tapered; contracts keep rolling off) -> PLACEHOLDERS, verify against published outlooks.
+- Plot labels 2027/2047 -> 2025/2050.
+Sandbox (stand-in solver): 2025 baseline US production 1119, US LNG 150 (0 to China), slack 0.
+Cumulative ESL 2025-2050: 14.2% (159 of 1,119 BCM displaced); carbon sweep
+14.2/13.0/27.0/34.7/40.1/46.8/52.9/56.1/58.9 at $0..42; premium 14.3/23.3/14.2/16.8/30.4/43.8;
+sovereignty premium 2.2-2.9 $/MMBtu from 2030; complete pricing 14-27% (0.6 at $60) vs 60% coal-only;
+validation MAE 9.3%. The interrupted 2027-2047 rerun is superseded; full rerun requested.
+Hormuz: IEA reports (Global Gas Security Review 2026; GMR Q2-2026) added to the bib and cited.
+Note: force majeure on Qatari LNG still in place at end-2026 -> the 2027 Qatar value (136) may be
+optimistic; candidate SI sensitivity ("prolonged closure").
+Manuscript still states the 2027-2047 numbers -> update after the official run, with the SI.
+
+---
+## cont.35 — Official 2025-2050 run; manuscript, SI, cover letter, README, notes updated (2026-12-27)
+Gurobi run (12:07-16:22, after kernel restart; earlier attempt had cached 2027 config) matches
+the sandbox. LOCKED NUMBERS: cumulative ESL 14.2% (159 of 1,119 BCM); carbon sweep
+14.2/13.0/27.0/34.7/40.1/46.8/52.9/56.1/58.9 ($0..42); premium 14.4/23.3/14.2/16.9/30.4/43.8;
+least-cost 12.1 (carbon/premium sweeps within noise, up to ~13 pp at single low points);
+complete pricing 14.2/27.0/21.1/16.4/15.0/16.0/0.6 vs coal-only 14.2/28.8/34.6/52.7/56.2/59.7/59.6
+($0..60); MC n=200 median 18.9, mean 20.8, 5-95% 6.2-38.9; tornado: supply scale 57.8..8.3,
+gas cost 12.6..28.2, coal parity 27.6/27.0 (both sides ~+13 pp -> central case sits at a local
+low; SI says so and gives 15-20% as best summary); betas supply -0.78, gas cost 0.18, LNG 0.06;
+toggles: flat US supply 19.0, no elastic demand 11.9, no persistence 14.2, pure LP 2.8;
+25% levers: carbon $7, premium 1.9, supply 0.96; validation MAE 9.3% incl. capped LNG / 12.4%
+excl.; sovereignty premium 0.2 (2025) -> 2.2-2.9; coal-displacing share 60% (47% at $42);
+emissions +141/+232 Mt central, +824/+1208 at $42; one-for-one bound -104/-54.
+Text: manuscript numbers moved to 2025-2050 (main ~3,000 words, abstract 150, 8 main + 2 ED
+figs); SI sections rewritten (validation, leakage response + market-structure table, complete
+pricing table, scenario, uncertainty, robustness, new Part I section on supply outlook /
+contracts / reference case, emissions ledger table); logit figure kept but reframed as a
+stylised single-channel illustration (figure file is from July, not regenerated).
+cover_letter.md, README.md, CALIBRATION_NOTES.md updated; latex/ rebuilt.
+OPEN: verify IEA figures/titles; verify 2050 + outlook + contract inputs; optional prolonged-
+Hormuz sensitivity; neither .tex compiled here (check in Overleaf); Zenodo/GitHub release
+needs updating to this version (DOI in the paper points to v1.0.1).

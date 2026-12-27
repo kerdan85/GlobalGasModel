@@ -134,8 +134,8 @@ def lng_terminal_report():
     ax2.barh(yi - w / 2, last.NewLiqTerminals, w, label="Liquefaction", color="#d1495b")
     ax2.barh(yi + w / 2, last.NewRegasTerminals, w, label="Regasification", color="#1f6fb2")
     ax2.set_yticks(yi); ax2.set_yticklabels(last.Region, fontsize=8)
-    ax2.set_xlabel("New terminals by 2045 (count)")
-    ax2.set_title("New terminals by region (2045 vs 2025)")
+    ax2.set_xlabel("New terminals by 2050 (count)")
+    ax2.set_title("New terminals by region (2050 vs 2025)")
     ax2.legend(); ax2.grid(axis="x", alpha=0.3)
 
     plt.tight_layout()

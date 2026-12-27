@@ -28,6 +28,8 @@ import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from src._nature_style import apply_nature_style
+apply_nature_style()
 from matplotlib.patches import Patch, Rectangle
 
 # Resolve output dir to the PROJECT ROOT (one level up from src/),
@@ -192,11 +194,9 @@ def main():
 
     plt.tight_layout()
     png = os.path.join(_OUTDIR, "Fig_unconventional_gas_map.png")
-    pdf = os.path.join(_OUTDIR, "Fig_unconventional_gas_map.pdf")
-    plt.savefig(png, dpi=400, bbox_inches="tight")
-    plt.savefig(pdf, bbox_inches="tight")
+    plt.savefig(png, dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print(f"Wrote {png}\n      {pdf}")
+    print(f"Wrote {png}")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 Configuration,ESL
-Full model (baseline),1.5
-No depletion curve (flat US supply),1.2
-No elastic demand,8.4
-No capacity persistence,1.5
-No quadratic convexity (pure LP),12.3
+Full model (baseline),14.2
+No depletion curve (flat US supply),19.0
+No elastic demand,11.9
+No capacity persistence,14.2
+No quadratic convexity (pure LP),2.8

@@ -33,3 +33,5 @@ GULF_STATES,demand,48,28
 CENTRAL_ASIA,demand,59,39
 CASPIAN_REGION,demand,48,40
 US_LNG,demand,-88,30
+EUROPE_OTHER,producer,0,54
+LATAM_CONV,producer,-55,-10

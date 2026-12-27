@@ -64,7 +64,7 @@ def plot_results():
             plt.tight_layout()
             plt.savefig(
                 os.path.join(OUTPUT_DIR, "Figure1_MexicoSupply.png"),
-                dpi=600
+                dpi=300
             )
             plt.close(fig)
         else:
@@ -107,7 +107,7 @@ def plot_results():
             plt.tight_layout()
             plt.savefig(
                 os.path.join(OUTPUT_DIR, "Figure2_TechnologyMix.png"),
-                dpi=600
+                dpi=300
             )
             plt.close(fig)
         else:
@@ -159,7 +159,7 @@ def plot_results():
             plt.tight_layout()
             plt.savefig(
                 os.path.join(OUTPUT_DIR, "Figure3_TradeRoutes.png"),
-                dpi=600
+                dpi=300
             )
             plt.close(fig)
         else:

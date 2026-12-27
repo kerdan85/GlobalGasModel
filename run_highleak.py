@@ -16,7 +16,7 @@
 # ==========================================================
 
 import pandas as pd
-from src.experiment_core import run_counterfactual
+from src.experiment_core import run_counterfactual, esl_summary
 
 # (reliability premium $/MMBtu, coal parity, US supply scale, coal-fleet mult)
 SCENARIOS = {
@@ -37,21 +37,10 @@ def main():
     for name, p in SCENARIOS.items():
         print(f"--- {name}: {p} ---")
         df = run_counterfactual(p)
-        late = df[df["Year"] >= 2035]
-
-        def yr(col, y):
-            return float(df.loc[df["Year"] == y, col].iloc[0])
-
-        rows.append(dict(
-            Scenario=name,
-            mean_ESL_2035_45=round(late["ESL_pct"].mean(), 1),
-            mean_leak_BCM=round(late["leak"].mean(), 1),
-            ESL_2030=round(yr("ESL_pct", 2030), 1),
-            ESL_2035=round(yr("ESL_pct", 2035), 1),
-            ESL_2040=round(yr("ESL_pct", 2040), 1),
-            ESL_2045=round(yr("ESL_pct", 2045), 1),
-            dE_GWP20_2045_Mt=round(yr("dE_GWP20", 2045) * _MT, 1),
-        ))
+        s = esl_summary(df)
+        s["cum_dE_GWP100_Mt"] = round(s.pop("cum_dE_GWP100") * _MT, 1)
+        s["cum_dE_GWP20_Mt"] = round(s.pop("cum_dE_GWP20") * _MT, 1)
+        rows.append(dict(Scenario=name, **s))
 
     out = pd.DataFrame(rows)
     out.to_csv("outputs/highleak_scenarios.csv", index=False)

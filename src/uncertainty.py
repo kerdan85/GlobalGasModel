@@ -72,7 +72,9 @@ def montecarlo(n_samples=None, seed=0):
 
 
 def _plot_tornado(out, base_esl):
-    fig, ax = plt.subplots(figsize=(7, 4.5))
+    from src._nature_style import apply_nature_style
+    apply_nature_style()
+    fig, ax = plt.subplots(figsize=(5.6, 3.5))
     y = range(len(out))
     for i, (_, r) in enumerate(out.iterrows()):
         ax.plot([r["Low"], r["High"]], [i, i], color="#888", lw=6, solid_capstyle="butt")
@@ -81,15 +83,16 @@ def _plot_tornado(out, base_esl):
     ax.axvline(base_esl, color="black", ls="--", label=f"central {base_esl:.0f}%")
     ax.set_yticks(list(y)); ax.set_yticklabels(out["Param"])
     ax.set_xlabel("Headline ESL (%)")
-    ax.set_title("Tornado: sensitivity of ESL to each parameter")
-    ax.legend(fontsize=8); ax.grid(axis="x", alpha=0.3)
+    ax.legend(); ax.grid(axis="x", alpha=0.3)
     plt.tight_layout()
     plt.savefig("outputs/figures/Uncertainty_tornado.png", dpi=300)
     plt.close(fig)
 
 
 def _plot_mc(out):
-    fig, ax = plt.subplots(figsize=(7, 4.5))
+    from src._nature_style import apply_nature_style
+    apply_nature_style()
+    fig, ax = plt.subplots(figsize=(5.6, 3.5))
     ax.hist(out["ESL"], bins=30, color="#6a9ec0", edgecolor="white", zorder=2)
     lo, med, hi = np.percentile(out["ESL"], [5, 50, 95])
     # shaded 90% interval + labelled median / percentile lines
@@ -102,10 +105,6 @@ def _plot_mc(out):
         ax.text(v, ymax * 0.98, " " + lbl, rotation=90, va="top", ha="left",
                 fontsize=8, color=c)
     ax.set_xlabel("Headline ESL (%)"); ax.set_ylabel("count")
-    ax.set_title(f"Monte Carlo over all governing parameters "
-                 f"(N={len(out)}): median {med:.1f}%, 90% CI {lo:.1f}–{hi:.1f}%")
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
     ax.grid(axis="y", alpha=0.3, zorder=0)
     plt.tight_layout()
     plt.savefig("outputs/figures/Uncertainty_montecarlo.png", dpi=300)
