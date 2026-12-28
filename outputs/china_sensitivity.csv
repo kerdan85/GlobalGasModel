@@ -1,0 +1,13 @@
+Variant,Case,cum_ESL,displaced_BCM,leak_BCM,coal_share_pct
+baseline,no carbon price,14.2,1119,159,60
+baseline,coal-only carbon price $42/tCO2,58.9,985,580,47
+China demand +20%,no carbon price,16.1,1100,177,57
+China demand +20%,coal-only carbon price $42/tCO2,56.6,985,557,46
+China demand +40%,no carbon price,32.5,1064,345,61
+China demand +40%,coal-only carbon price $42/tCO2,62.4,985,615,47
+China domestic production -20%,no carbon price,13.8,1109,154,57
+China domestic production -20%,coal-only carbon price $42/tCO2,58.2,985,574,47
+China switchable coal fleet x0.5,no carbon price,22.3,1138,254,62
+China switchable coal fleet x0.5,coal-only carbon price $42/tCO2,51.9,991,514,34
+China switchable coal fleet x1.5,no carbon price,15.8,1113,176,65
+China switchable coal fleet x1.5,coal-only carbon price $42/tCO2,64.1,985,632,56

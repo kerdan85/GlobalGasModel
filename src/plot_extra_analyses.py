@@ -135,17 +135,29 @@ def fate_of_freed_gas():
 
 
 def complete_pricing():
-    """Asymmetric (coal-only) vs lifecycle-complete carbon price, from the
-    existing model sweep outputs/policy_complete_pricing.csv."""
-    p = os.path.join(_OUT, "policy_complete_pricing.csv")
-    if not os.path.exists(p):
-        print("X4 skipped: run src/policy_counterfactual.py first"); return
-    df = pd.read_csv(p)
+    """Coal-only carbon price vs a life-cycle price on BOTH fuels. Uses
+    outputs/pricing_designs.csv (run_reviewer_robustness.py) when present,
+    otherwise the older outputs/policy_complete_pricing.csv."""
+    p_new = os.path.join(_OUT, "pricing_designs.csv")
+    p_old = os.path.join(_OUT, "policy_complete_pricing.csv")
     fig, ax = plt.subplots(figsize=(5.0, 3.3))
-    ax.plot(df.carbon_price, df.ESL_asymmetric, "o-", color=BRICK, ms=4,
-            label="coal-only carbon price")
-    ax.plot(df.carbon_price, df.ESL_complete, "s--", color="#5E7488", ms=4,
-            label="lifecycle-complete carbon price")
+    if os.path.exists(p_new):
+        df = pd.read_csv(p_new)
+        styles = [("coal-only", "o-", BRICK, "coal-only carbon price"),
+                  ("both life-cycle", "s--", "#5E7488", "life-cycle price on coal and gas"),
+                  ("coal + gas LC", "^:", "#A9B4BE",
+                   "coal combustion price + life-cycle charge on gas")]
+        for key, fmt, col, lab in styles:
+            d = df[df.Design == key]
+            ax.plot(d.carbon_price, d.cum_ESL, fmt, color=col, ms=4, label=lab)
+    elif os.path.exists(p_old):
+        df = pd.read_csv(p_old)
+        ax.plot(df.carbon_price, df.ESL_asymmetric, "o-", color=BRICK, ms=4,
+                label="coal-only carbon price")
+        ax.plot(df.carbon_price, df.ESL_complete, "s--", color="#5E7488", ms=4,
+                label="coal combustion price + life-cycle charge on gas")
+    else:
+        print("X4 skipped: run run_reviewer_robustness.py first"); return
     ax.set_xlabel("Carbon price (\\$/tCO$_2$)")
     ax.set_ylabel("Energy Sovereignty Leakage (%)\n(cumulative 2025\u20132050)")
     ax.set_ylim(0, None); ax.legend()

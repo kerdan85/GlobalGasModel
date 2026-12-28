@@ -15,9 +15,13 @@ of US pipeline imports with domestic shale as the test case.
   is re-exported (cumulative share, 2025–2050; median 19%, 90% interval 6–39%
   across parameter uncertainty). The rest stays unproduced.
 - Leakage is a **dose–response**: it rises with a **coal-only carbon price**
-  (about 40% at $21 and 59% at $42 per tCO₂). A lifecycle-complete carbon price
-  holds it at 14–27%. The amplification needs spare US export capacity and a
+  (about 40% at $21 and 59% at $42 per tCO₂). A life-cycle carbon price on both
+  fuels (coal including mine methane) holds it at 13–30%. The amplification needs spare US export capacity and a
   switchable coal fleet abroad.
+- The 14% is conditional on supply convexity (3% in a pure linear programme, 24%
+  at twice the central slope); under the $42 coal-only price leakage is 44–70%
+  across that range, and 52–64% across alternative Chinese inputs
+  (`run_reviewer_robustness.py`).
 - The share is the same for a partial or delayed phase-out and for an import cut
   met by lower Mexican gas demand instead of shale.
 - Only about half of the leaked gas displaces coal. The net emissions effect is

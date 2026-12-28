@@ -211,7 +211,8 @@ shale slightly curtails domestic gas use.
 program---under which the leaked volume can jump discontinuously between
 markets---a small per-generator quadratic cost term is added
 (\texttt{QUADRATIC\_SLOPE}~$=0.8$~\$/MMBtu across a generator's full
-capacity). The objective becomes strictly convex and the optimum unique. This
+capacity). The objective becomes strictly convex and the optimum unique; the sensitivity
+of the results to this slope is reported in Table~\ref{tab:convexity}. This
 follows recommended practice for transparent, reproducible energy-system
 optimisation \citep{DeCarolis2017}. Supplementary
 Table~\ref{tab:params} lists the governing parameters.
@@ -514,27 +515,36 @@ price $\tau$. Line: cumulative share, 2025--2050; dots: single years;
 band: their interquartile range.}\label{fig:carbonsweep}
 \end{figure}
 
-\paragraph{Coal-only versus lifecycle-complete carbon price.} When the carbon
-price is also charged on the lifecycle emissions of gas
-(\texttt{src/policy\_counterfactual.py}), the amplification disappears
-(Table~\ref{tab:pricing}): leakage stays between 14 and 27\% up to
-\$50 per tonne and falls to under 1\% at \$60, against 29--60\% when the price
-falls on coal alone.
+\paragraph{Carbon-pricing designs.} Three designs of the same carbon price are
+compared (\texttt{run\_reviewer\_robustness.py}; Table~\ref{tab:pricing}). The
+\emph{coal-only} price falls on coal combustion (0.095~tCO\textsubscript{2} per
+MMBtu). The \emph{life-cycle price on both fuels} charges coal at its
+life-cycle intensity, including coal-mine methane
+(108~gCO\textsubscript{2}e~MJ\textsuperscript{-1}, 0.114~tCO\textsubscript{2}e
+per MMBtu), and gas at the life-cycle intensity of delivered gas
+(0.095~tCO\textsubscript{2}e per MMBtu at 2.5\% methane, 100-year GWP). An
+intermediate design charges coal combustion and the life cycle of gas. Under
+either design that prices gas the amplification disappears: leakage stays
+between 13 and 30\% when both fuels are priced on a life-cycle basis, against
+29--60\% when the price falls on coal alone. The fall to under 1\% at \$60 in
+the intermediate design does not occur when coal is also priced on its life
+cycle, and we do not rely on it.
 
 \begin{table}[H]\centering
-\caption{Cumulative Energy Sovereignty Leakage, 2025--2050 (\%), under a coal-only carbon
-price and under a lifecycle-complete carbon price.}\label{tab:pricing}
-\begin{tabular}{@{}rrr@{}}
+\caption{Cumulative Energy Sovereignty Leakage, 2025--2050 (\%), under three
+designs of the carbon price.}\label{tab:pricing}
+\begin{tabular}{@{}rrrr@{}}
 \toprule
-Carbon price (\$/tCO\textsubscript{2}) & Coal only & Lifecycle-complete \\
+Carbon price & Coal only & Coal combustion $+$ & Life cycle, \\
+(\$/tCO\textsubscript{2}) & & gas life cycle & both fuels \\
 \midrule
-0  & 14.2 & 14.2 \\
-10 & 28.8 & 27.0 \\
-20 & 34.6 & 21.1 \\
-30 & 52.7 & 16.4 \\
-40 & 56.2 & 15.0 \\
-50 & 59.7 & 16.0 \\
-60 & 59.6 & 0.6 \\
+0  & 14.2 & 14.2 & 14.2 \\
+10 & 28.8 & 27.0 & 29.8 \\
+20 & 34.6 & 21.1 & 22.1 \\
+30 & 52.7 & 16.4 & 16.9 \\
+40 & 56.2 & 15.0 & 14.4 \\
+50 & 59.7 & 16.0 & 15.2 \\
+60 & 59.6 & 0.6 & 12.8 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -583,6 +593,37 @@ levels) and the recovery and expansion are delayed (200 instead of 218~BCM in
 27.0, 40.1 and 58.9\% at \$11, \$21 and \$42 per tonne. The timing of the Qatari
 recovery affects the early years, when little gas is displaced, and so has no
 material bearing on the result.
+
+\paragraph{China.} The back-cast under-predicts Chinese imports
+(Section~\ref{si:validation}), and China is the main destination of leaked gas
+under coal-only pricing, so we vary the three Chinese inputs that could carry
+that error (\texttt{run\_reviewer\_robustness.py}; Table~\ref{tab:china}).
+Raising Chinese demand by 20\%, or lowering Chinese domestic production by
+20\%, moves cumulative leakage by at most two percentage points in either case.
+Two variants move the result with no carbon price: a 40\% higher demand (32\%)
+and a switchable coal fleet half as large (22\%). Under the \$42 coal-only
+price leakage stays between 52 and 64\% in every variant. The amplification
+therefore does not depend on the Chinese calibration, while the level with no
+carbon price rises if Chinese demand is much higher than assumed.
+
+\begin{table}[H]\centering
+\caption{Cumulative Energy Sovereignty Leakage, 2025--2050, under alternative
+Chinese inputs. Coal share is the fraction of leaked gas that displaces
+coal.}\label{tab:china}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{No carbon price} & \multicolumn{2}{c}{\$42 coal-only price} \\
+Variant & Leakage (\%) & Coal share (\%) & Leakage (\%) & Coal share (\%) \\
+\midrule
+Baseline                          & 14.2 & 60 & 58.9 & 47 \\
+Chinese demand $+20\%$            & 16.1 & 57 & 56.6 & 46 \\
+Chinese demand $+40\%$            & 32.5 & 61 & 62.4 & 47 \\
+Chinese domestic production $-20\%$ & 13.8 & 57 & 58.2 & 47 \\
+Chinese switchable coal fleet $\times0.5$ & 22.3 & 62 & 51.9 & 34 \\
+Chinese switchable coal fleet $\times1.5$ & 15.8 & 65 & 64.1 & 56 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ---------------------------------------------------------------
 \section{Scenario matrix and response surface}\label{si:scenario}
@@ -662,6 +703,41 @@ program (no quadratic convexity) gives 3\%, with the leaked volume jumping
 between corner solutions---the degeneracy that motivated the convex
 reformulation. The supply-curve shape and the convex formulation, more than
 demand elasticity, are the structural choices that matter.
+
+\paragraph{Convexity.} Because the convex formulation changes the headline, we
+sweep the quadratic slope from zero to twice its central value
+(\texttt{run\_reviewer\_robustness.py}; Table~\ref{tab:convexity}). With no
+carbon price cumulative leakage rises monotonically with the slope, from 3\% to
+24\%: a steeper supply curve means that the gas freed by Mexico lowers the US
+marginal cost by more, so more of it is taken up abroad. Under the \$42
+coal-only price the dependence is weaker and of opposite sign (70\% to 44\%).
+Two conclusions follow. The central 14\% is conditional on the slope and should
+be read with the range 3--24\%. And the level that coal-only pricing drives
+leakage to (44--70\%) is better determined than the multiple by which it rises,
+which runs from about two at the steepest slope to more than twenty in the
+linear programme. The central slope implies a price elasticity of supply within
+installed capacity of about 4--6 at full utilisation (marginal cost $c+0.8\,q/Q$
+with $c\approx2.3$--4~\$/MMBtu); it is a modelling choice that makes supply
+elastic up to capacity and inelastic beyond it, not an estimate.
+
+\begin{table}[H]\centering
+\caption{Cumulative Energy Sovereignty Leakage, 2025--2050, as a function of
+the quadratic supply-cost slope (\$/MMBtu across a generator's full capacity;
+central value 0.8).}\label{tab:convexity}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{No carbon price} & \multicolumn{2}{c}{\$42 coal-only price} \\
+Slope & Leakage (\%) & Leaked (BCM) & Leakage (\%) & Leaked (BCM) \\
+\midrule
+0 (linear programme) & 2.8 & 28 & 69.5 & 696 \\
+0.2 & 8.6 & 84 & 68.9 & 674 \\
+0.4 & 12.2 & 124 & 65.0 & 635 \\
+0.8 (central) & 14.2 & 159 & 58.9 & 580 \\
+1.2 & 22.3 & 263 & 51.4 & 517 \\
+1.6 & 24.1 & 288 & 44.2 & 464 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.68\linewidth]{outputs/figures/Sensitivity_toggle.png}
@@ -797,20 +873,20 @@ $1~\mathrm{BCM} \approx 36$~PJ, i.e. $0.036$~Mt~CO\textsubscript{2}e per unit.
 
 \paragraph{Emissions ledger for the leaked gas.} The net emissions change is
 the leaked gas at its lifecycle intensity minus the coal displaced at its
-intensity, $\Delta E = L\,I_{\mathrm{gas}} - \rho\,C\,I_{\mathrm{coal}}$
+intensity, $\Delta E = L\,I_{\mathrm{gas}} - \eta\,C\,I_{\mathrm{coal}}$
 (Table~\ref{tab:ledger}; \texttt{src/emissions\_ledger.py}). $C$ is the gas that
 displaces coal, taken from the model as the difference in coal-backstop output
 between the reference and sovereignty cases. The intensities are per megajoule
 of fuel, so the comparison depends on the service delivered. On a \emph{fuel
-basis} ($\rho=1$) each unit of gas energy replaces one unit of coal energy; on
+basis} ($\eta=1$) each unit of gas energy replaces one unit of coal energy; on
 an \emph{electricity basis} a combined-cycle gas plant at $\sim$55\% efficiency
 replaces a coal plant at $\sim$39\% \citep{GonzalezSalazar2018}, so each unit of
-gas replaces $\rho\approx1.4$ units of coal energy. The electricity basis is
+gas replaces $\eta\approx1.4$ units of coal energy. The electricity basis is
 the appropriate one where switching is in power generation; the fuel basis
 bounds switching in heat. About three-fifths of the leaked gas displaces coal in
 the central case, and under half at a \$42 coal-only carbon price; the rest is
 additional gas demand. The break-even displacement share is
-$I_{\mathrm{gas}}/(\rho\,I_{\mathrm{coal}})$: 0.83 (100-year GWP) and 0.92
+$I_{\mathrm{gas}}/(\eta\,I_{\mathrm{coal}})$: 0.83 (100-year GWP) and 0.92
 (20-year) on the fuel basis, and 0.59 and 0.66 on the electricity basis. With no
 carbon price the net effect is close to zero on the electricity basis and a
 modest increase on the fuel basis; with a \$42 coal-only carbon price it is an
@@ -829,10 +905,10 @@ Gas leaked (BCM)                          & 159 & 580 \\
 Leakage share (\%)                        & 14.2 & 58.9 \\
 Gas displacing coal (BCM)                 & 95 & 270 \\
 Coal-displacing share of leak (\%)        & 60 & 47 \\
-Net emissions, fuel basis ($\rho=1$)        & $+142$ / $+233$ & $+824$ / $+1{,}207$ \\
-Net emissions, $\rho=1.2$                   & $+67$ / $+146$  & $+613$ / $+962$ \\
-Net emissions, electricity basis ($\rho=1.4$) & $-7$ / $+59$  & $+403$ / $+717$ \\
-Net emissions if all leaked gas displaced coal ($\rho=1$) & $-104$ / $-54$ & $-381$ / $-198$ \\
+Net emissions, fuel basis ($\eta=1$)        & $+142$ / $+233$ & $+824$ / $+1{,}207$ \\
+Net emissions, $\eta=1.2$                   & $+67$ / $+146$  & $+613$ / $+962$ \\
+Net emissions, electricity basis ($\eta=1.4$) & $-7$ / $+59$  & $+403$ / $+717$ \\
+Net emissions if all leaked gas displaced coal ($\eta=1$) & $-104$ / $-54$ & $-381$ / $-198$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -867,8 +943,8 @@ raises emissions on both bases.
 \begin{table}[H]\centering
 \caption{Sensitivity to the price elasticity of gas demand (scaled relative to
 the central values), 2025--2050, at 2.5\% methane. Net emissions in
-Mt~CO\textsubscript{2}e (100-year / 20-year GWP) on the fuel basis ($\rho=1$)
-and the electricity basis ($\rho=1.4$).}\label{tab:elasticity}
+Mt~CO\textsubscript{2}e (100-year / 20-year GWP) on the fuel basis ($\eta=1$)
+and the electricity basis ($\eta=1.4$).}\label{tab:elasticity}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 Elasticity & Case & Leakage (\%) & Coal share (\%) & Fuel basis & Electricity basis \\
@@ -1043,13 +1119,15 @@ architecture.
 % ---------------------------------------------------------------
 \section{Data and code availability}\label{si:data}
 
-All input data derive from public sources: the Energy Institute Statistical
+The trade-model inputs derive from public sources: the Energy Institute Statistical
 Review of World Energy \citep{EI2024}, US EIA, IEA \citep{iea_methane_2024},
-and the EIA/ARI world shale assessment \citep{EIA_ARI2013}. Model code
+and the EIA/ARI world shale assessment \citep{EIA_ARI2013}. The life-cycle
+intensities derived from ecoinvent~3.9.1 are supplied; the database itself is
+licensed and is not redistributed. Model code
 (PyPSA), scenario definitions, the ESL and sweep drivers, and all
 plotting scripts are available at
 \texttt{https://github.com/kerdan85/GlobalGasModel} and archived at
-\texttt{https://doi.org/10.5281/zenodo.25703564}. Calibration sources
+\texttt{https://doi.org/10.5281/zenodo.25705474}. Calibration sources
 and assumptions are documented in \texttt{CALIBRATION\_NOTES.md}.
 
 \bibliographystyle{plainnat}

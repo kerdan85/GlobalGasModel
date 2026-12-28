@@ -1,0 +1,13 @@
+quadratic_slope,Case,cum_ESL,displaced_BCM,leak_BCM,coal_share_pct
+0.0,no carbon price,2.8,1001,28,100
+0.0,coal-only carbon price $42/tCO2,69.5,1001,696,43
+0.2,no carbon price,8.6,978,84,67
+0.2,coal-only carbon price $42/tCO2,68.9,977,674,45
+0.4,no carbon price,12.2,1021,124,64
+0.4,coal-only carbon price $42/tCO2,65.0,977,635,45
+0.8,no carbon price,14.2,1119,159,60
+0.8,coal-only carbon price $42/tCO2,58.9,985,580,47
+1.2,no carbon price,22.3,1180,263,50
+1.2,coal-only carbon price $42/tCO2,51.4,1006,517,43
+1.6,no carbon price,24.1,1197,288,62
+1.6,coal-only carbon price $42/tCO2,44.2,1049,464,40

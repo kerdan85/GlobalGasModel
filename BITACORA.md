@@ -1151,3 +1151,58 @@ gas in 2024, nearly 90% US (IEA 2025, Implications of Oil and Gas Field Decline 
 entry iea_decline2025). No production panel added: no reliable shale-only series found for Canada
 and Argentina. Cross-checks: US 81.2 bcf/d Jan-Sep 2024 (EIA) ~ 840 BCM/yr; China >25 BCM (NEA).
 OPEN: IGK to confirm IEA report year/title and that Mexico caption wording compiles.
+
+- cont.55: Zenodo release v.1.0.5, DOI 10.5281/zenodo.25705474 -> updated in manuscript, SI, cover letter, README.
+
+## cont.56 — ChatGPT round 2 fixes (2026-12-27)
+- Emissions ledger: plant-efficiency ratio renamed rho -> eta in manuscript (Methods) and SI
+  (ledger section, tables); rho now denotes only the reliability premium. Code/CSV column still
+  named 'rho' (src/emissions_ledger.py) -- cosmetic, not changed.
+- Fig. 1 caption: \citet (prints "(author?)" in numeric style) replaced by \citep. IEA (2025)
+  report title/date confirmed on iea.org (published 16 Sep 2025); 940 bcm / ~90% US sentence is a
+  quote from that PDF returned by search (page not checked).
+- "coal-only carbon price" used consistently; "standard instrument of climate policy" removed;
+  Discussion states it is a deliberately asymmetric, bounding design.
+- Cross-refs: Mexican demand response now cites Extended Data Fig. balgrid (was Fig. 3);
+  hard-coded "Extended Data Fig. 1/2" replaced by \ref.
+
+## cont.57 — ChatGPT round 3: three robustness checks prepared (2026-12-27)
+NEW run_reviewer_robustness.py -> outputs/pricing_designs.csv, convexity_sensitivity.csv,
+china_sensitivity.csv. X4 plot (src/plot_extra_analyses.py) now reads pricing_designs.csv.
+SANDBOX preview (NOT yet in the paper; awaiting IGK's Gurobi run):
+A. pricing designs, cum ESL at $0..60: coal-only 14.2/28.8/34.6/52.7/56.2/59.7/59.6;
+   coal combustion + gas life-cycle 14.2/27.0/21.1/16.4/15.0/16.0/0.6;
+   life-cycle on BOTH fuels (coal 108 g/MJ incl. mine methane) 14.2/29.8/22.1/16.9/14.4/15.2/12.8.
+   => symmetric life-cycle pricing also removes the amplification; the 0.6% at $60 was specific
+   to the asymmetric variant.
+B. QUADRATIC_SLOPE 0/0.2/0.4/0.8/1.2/1.6: no carbon 2.9/8.6/12.2/14.2/22.3/24.1;
+   $42: 70.8/68.9/65.0/58.9/(shim solve failure at 1.2; 55.1 at 1.0, 49.5 at 1.4)/44.2.
+   => central 14% is NOT robust to convexity (3-24%); amplification is (44-71% at $42).
+C. China: demand +20% 16.1/56.6; +40% 32.4/62.5; domestic production -20% 13.8/58.2;
+   switchable coal x0.5 22.3/51.9; x1.5 11.5/64.1 (no carbon / $42).
+Also: data-availability statements now say ecoinvent is licensed (manuscript + SI); Fig. 1 caption
+no longer attributes the full status classification to the IEA report (IEA exec summary confirms
+"nearly all of the rest [non-conventional gas] being shale gas produced in the United States").
+
+## cont.58 — ChatGPT round 3 written up with official Gurobi results (2026-12-27)
+IGK ran run_reviewer_robustness.py (Gurobi). Official numbers:
+A. coal-only 14.2/28.8/34.6/52.7/56.2/59.7/59.6; coal comb + gas LC 14.2/27.0/21.1/16.4/15.0/16.0/0.6;
+   life-cycle both fuels 14.2/29.8/22.1/16.9/14.4/15.2/12.8 ($0..60).
+B. slope 0/0.2/0.4/0.8/1.2/1.6: no carbon 2.8/8.6/12.2/14.2/22.3/24.1; $42 69.5/68.9/65.0/58.9/51.4/44.2
+   (Gurobi solved slope 1.2 at $42, where the sandbox stand-in had failed).
+C. China: demand +20% 16.1/56.6; +40% 32.5/62.4; domestic production -20% 13.8/58.2;
+   coal fleet x0.5 22.3/51.9; x1.5 15.8/64.1 (sandbox had 11.5 for x1.5 no-carbon).
+Changes:
+- "Lifecycle-complete" replaced everywhere by "life-cycle price on both fuels" (coal incl. mine
+  methane, 108 g/MJ); headline comparison is now the symmetric design (13-30%); the "<1% at $60"
+  claim is dropped (specific to the asymmetric variant). Fig. 6 (X4) shows three designs;
+  SI tab:pricing has three columns; Methods updated; section title changed.
+- Convexity: abstract now "(3-24% across supply-curve assumptions)" (still 150 words); Discussion
+  states baseline 3-24%, $42 level 44-70%, level better determined than multiple (2x to >20x);
+  Methods gives implied supply elasticity 4-6 and says slope is a modelling choice; SI new
+  paragraph + tab:convexity.
+- China: limitations sentence + SI paragraph + tab:china.
+- Cover letter and README updated. Backups: outputs/manuscript_before_round3.tex, si_before_round3.tex.
+OPEN: "three- to fourfold" in abstract/intro/discussion is the central-case multiple only.
+
+- cont.58b: results and Discussion now state the coal-only outcome as a level (about 60%; 44-70% at $42 across supply-curve assumptions) instead of 'three- to fourfold'. Abstract ('can multiply') and introduction ('in our central case') keep the multiple.

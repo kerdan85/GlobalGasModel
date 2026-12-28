@@ -67,9 +67,9 @@ define \emph{Energy Sovereignty Leakage} (ESL) as the fraction of a
 sovereignty-driven import cut that reappears as gas consumption elsewhere, and
 quantify it with a 19-region global gas-trade model for 2025--2050, using
 Mexico's replacement of US pipeline gas as a bounding case. At today's prices
-about 14\% of the displaced US gas is re-exported. Under a \$42
+about 14\% of the displaced US gas is re-exported (3--24\% across supply-curve assumptions). Under a \$42
 coal-only carbon price the share reaches 59\% where export capacity is
-available, whereas a price that also covers the lifecycle emissions of gas holds
+available, whereas a life-cycle price on both fuels holds
 it near its baseline. Because only about half of the leaked gas displaces coal,
 relocation brings little climate benefit and raises emissions under coal-only
 pricing in our central case. Sovereignty over supply does not confer control
@@ -130,7 +130,7 @@ would displace. The mechanism is general to any import-substitution policy; it
 has a sharp empirical anchor in gas re-exported as liquefied natural gas (LNG)
 to Asia, where the competing fuel is coal. Two realistic, policy-driven forces
 raise the dose---a security premium importers pay for reliable supply, and a
-carbon price that raises the cost of coal---so the instruments of the energy
+coal-only carbon price, which raises the cost of coal but not of gas---so the instruments of the energy
 transition can themselves amplify leakage. In our central case a coal-only carbon price of about \$40 per tonne multiplies the leak three- to fourfold, while a price that covers
 the full life cycle of gas does not.
 
@@ -160,7 +160,7 @@ Mexico holds a resource close to that of the United States yet has not developed
 it, whereas the United States is an established, low-cost
 producer---the gap that underlies the \emph{sovereignty premium} examined
 here. Data: EIA/ARI world shale assessment and its 2015 supplement
-\citep{EIA_ARI2013, EIA_UAE2015}; development status after \citet{iea_decline2025}.}\label{fig:resourcemap}
+\citep{EIA_ARI2013, EIA_UAE2015}; the four countries producing shale gas at scale follow ref.~\citep{iea_decline2025}; the remainder are classed as undeveloped, or as development planned where a national programme has been announced.}\label{fig:resourcemap}
 \end{figure}
 
 Using a 19-region global gas-trade model for
@@ -211,7 +211,7 @@ ramps, the US$\rightarrow$Mexico pipeline contracts toward zero while LNG
 leaving the US Gulf---rising from 150~BCM in 2025 to about 200~BCM per year,
 most of it bound for Europe and contracted Northeast Asian buyers---rises above
 its reference level. The
-per-region balance (Extended Data Fig.~2) shows the same from the demand side.
+per-region balance (Extended Data Fig.~\ref{fig:balgrid}) shows the same from the demand side.
 We then ask how much of the freed volume reappears as
 gas consumption anywhere in the world.
 
@@ -288,7 +288,7 @@ margin---a reliability premium or a carbon price---change how much of it
 leaks.}\label{fig:arbitrage}
 \end{figure}
 
-\section*{A coal-only carbon price multiplies leakage; a complete price contains it}
+\section*{A coal-only carbon price multiplies leakage; a life-cycle price on both fuels contains it}
 Because the freed gas sits at the coal-parity margin, any force that widens the
 margin raises leakage. Two are realistic and policy-relevant, and we treat each
 as an explicit axis. A \emph{carbon price} on coal raises the price at which
@@ -326,11 +326,11 @@ design, since it widens the margin of gas over coal; what the model adds is the
 size of the response and the contrast with a price that also falls on gas.
 There is no safe threshold below which sovereignty substitution is leak-free:
 the response is a dose--response that starts from a positive baseline. And the response is \emph{asymmetric across policies}: when
-the carbon price is applied to coal alone, leakage rises three- to fourfold over
-the range examined; when the same price is applied on a lifecycle basis---charging
-the gas that would be leaked for its own upstream methane, LNG-chain and
-combustion emissions---leakage stays between 14 and 27\% and falls below its
-baseline at the highest price (Fig.~\ref{fig:pricing}). A global sensitivity analysis confirms that leakage is
+the carbon price is applied to coal alone, leakage rises to about 60\% over
+the range examined (44--70\% at \$42 across supply-curve assumptions); when the same price is applied to the life-cycle emissions of both
+fuels---coal including coal-mine methane, gas including upstream methane and
+the LNG chain---leakage stays between 13 and 30\% and ends at its baseline
+(Fig.~\ref{fig:pricing}). A global sensitivity analysis confirms that leakage is
 governed above all by US spare supply capacity and, secondarily, US gas cost,
 and is insensitive to the cost of Mexican shale
 (Supplementary Information): the sovereignty premium falls on Mexico (below)
@@ -339,11 +339,13 @@ rather than driving the global leak.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.7\linewidth]{outputs/figures/X4_complete_pricing.png}
-\caption{\textbf{A lifecycle-complete carbon price contains leakage; a coal-only
-price amplifies it.} Cumulative Energy Sovereignty Leakage, 2025--2050, when a
-carbon price is applied to coal combustion alone (solid) and when the same price
-also falls on the lifecycle emissions of gas---upstream methane, the LNG chain
-and combustion (dashed).}\label{fig:pricing}
+\caption{\textbf{A life-cycle carbon price on both fuels contains leakage; a
+coal-only price amplifies it.} Cumulative Energy Sovereignty Leakage,
+2025--2050, under three designs of the same carbon price: on coal combustion
+alone (solid); on the life-cycle emissions of both fuels, coal including
+coal-mine methane and gas including upstream methane, the LNG chain and
+combustion (dashed); and an intermediate design that prices coal combustion and
+the life cycle of gas (dotted).}\label{fig:pricing}
 \end{figure}
 
 \section*{The sovereignty premium falls on Mexico}
@@ -355,7 +357,7 @@ $\sim$2.2--2.9 (model \$/MMBtu-equivalent) from 2030
 (Supplementary Information), a rise of about 60\% in the Mexican price. Mexican
 demand responds only slightly ($\sim$1~BCM per year), so the displaced imports
 are replaced almost entirely by domestic production rather than by lower
-consumption (Fig.~\ref{fig:alluvial}). Energy sovereignty is therefore not free: Mexico pays a persistent
+consumption (Extended Data Fig.~\ref{fig:balgrid}). Energy sovereignty is therefore not free: Mexico pays a persistent
 price premium for self-sufficiency, and that premium buys a withdrawal of which
 the global system quietly re-exports a share. The result is distributional: a
 developing economy bears a real, domestic cost, while the emissions
@@ -408,7 +410,7 @@ promise, and becomes a net cost under the pricing design that amplifies it.
 
 These figures concern the leaked gas only. Mexico's substitution has its own
 effect, which the per-region coupling resolves (Fig.~\ref{fig:regemis};
-Methods; Extended Data Fig.~1). If Mexican shale had the same upstream
+Methods; Extended Data Fig.~\ref{fig:flowchart}). If Mexican shale had the same upstream
 intensity as the US gas it replaces, the swap would be emissions-neutral to
 first order; but each percentage point by which Mexican upstream methane exceeds
 the US rate adds about 240~Mt~CO\textsubscript{2}e (100-year GWP) or 670~Mt
@@ -437,9 +439,9 @@ rather than retired. ESL measures how much is---and, like carbon leakage, the
 rebound effect and the green paradox, it turns a diffuse intuition into a
 quantity that can be estimated, bounded and priced. Our central finding is an
 interaction. The quantity is modest at today's prices---about a seventh of the
-freed gas in our central case---but a coal-only carbon price, the standard
-instrument of climate policy, multiplies it three- to fourfold, whereas a price
-that covers the full life cycle of gas does not---provided export capacity and
+freed gas in our central case---but a coal-only carbon price, a deliberately
+asymmetric design that leaves the life-cycle emissions of gas unpriced, raises it to 44--70\%, whereas a price
+that covers the life cycle of both fuels does not---provided export capacity and
 a switchable coal fleet exist to absorb the gas. Security policy in one country
 and climate policy in others thus jointly produce an outcome that neither
 intends.
@@ -466,12 +468,17 @@ any single year is not, and across the joint uncertainty in US supply cost and
 capacity, coal parity and the LNG chain the cumulative share itself spans a wide
 range (median 19\%, 90\% interval 6--39\%; Supplementary Information); the
 central value should be read as an order of magnitude, not a universal
-constant.
+constant. It also depends on how steeply supply costs rise within installed
+capacity, which the data do not pin down: from 3\% in a pure linear programme
+to 24\% at twice the central convexity. Leakage under the \$42 coal-only price
+is less sensitive (44--70\% across the same range), so the level that pricing
+drives leakage to is better determined than the multiple by which it rises.
 
 The policy lesson is about the \emph{completeness} of carbon pricing. Leakage
-is amplified by an asymmetry: a carbon price falls on coal combustion while the
+is amplified by an asymmetry: the coal-only carbon price falls on coal combustion while the
 upstream methane and LNG-chain emissions of the gas that competes with it go
-unpriced. A lifecycle-complete price---charging the methane and LNG-chain
+unpriced. Real carbon-pricing systems differ in coverage; the coal-only price
+is a bounding design, not a description of any one of them. A price on the life-cycle emissions of both fuels---charging the methane and LNG-chain
 emissions of the competing molecule, in the spirit of border carbon adjustments
 for trade-exposed goods \citep{Branger2014}---removes the amplification in our
 model. This asymmetry also has a geography: the economy exercising
@@ -495,7 +502,10 @@ established routes, and limits price formation abroad to coal switching and a
 stepped demand response. An out-of-sample back-cast reproduces the North
 Atlantic supply structure the counterfactual is differenced on but
 under-predicts Chinese imports (Supplementary Information), so the Asian
-response is better constrained in direction than in magnitude. Route capacities
+response is better constrained in direction than in magnitude: raising Chinese
+demand by a fifth, or cutting Chinese production by a fifth, moves cumulative
+leakage by no more than two percentage points, but a 40\% higher demand
+doubles it at today's prices (Supplementary Information). Route capacities
 and contract floors after the 2026 Hormuz disruption are our own reading of a
 market still adjusting, although a prolonged-closure variant leaves leakage
 unchanged (Supplementary Information). The most valuable extensions follow: a representation
@@ -550,7 +560,11 @@ heterogeneous coal fleet) rather than one threshold. To remove the corner
 solutions of a pure linear program---under which the leaked volume can jump
 discontinuously between markets---we add a small per-generator quadratic cost,
 giving each supplier a gently rising marginal cost; the objective is then
-strictly convex and the optimum unique. The combined delivered cost of US LNG
+strictly convex and the optimum unique. The central slope (0.8~\$/MMBtu across
+a generator's capacity) implies supply that is elastic up to installed
+capacity---a price elasticity of about 4--6 at full utilisation---and inelastic
+beyond it; it is a modelling choice, not an estimate, and we report leakage for
+slopes from zero to twice the central value (Supplementary Information). The combined delivered cost of US LNG
 into Asia (feed $+$ tolling $+$ shipping) is what is compared against the
 spread of coal-parity prices, and leakage grows with the share of that spread
 it undercuts.
@@ -616,8 +630,11 @@ lifts the parity threshold by $\approx 0.095\,\tau$. We sweep $\tau$ from \$0
 to $\sim$\$42/tCO\textsubscript{2}. Each axis is varied around an otherwise
 fixed central counterfactual (reliability premium 1~\$/MMBtu, no carbon
 price), isolating the role of the delivered-US-LNG-versus-coal margin. For the
-lifecycle-complete carbon price, the same $\tau$ is additionally charged on gas
-production in proportion to the lifecycle intensity of delivered gas.
+life-cycle price on both fuels, coal is charged at its life-cycle intensity
+(108~gCO\textsubscript{2}e~MJ\textsuperscript{-1}, including coal-mine methane;
+$\approx0.114\,\tau$ per MMBtu) and gas production at the life-cycle intensity
+of delivered gas ($\approx0.095\,\tau$); an intermediate design charges coal
+combustion and the life cycle of gas.
 \subsection*{Coal-to-gas switching channel}
 Reabsorption of freed gas is mediated by a price-responsive coal-to-gas
 switching demand in coal-heavy importing regions (China, South and Southeast
@@ -656,17 +673,17 @@ $I_{\mathrm{coal}}=\{108,\,126\}$ (combustion plus coal-mine methane, ecoinvent
 change is
 \begin{equation}
 \Delta E^{(h)}_y = L_y\, I_{\mathrm{gas}}^{(h)}
-                 - \rho\,C_y\, I_{\mathrm{coal}}^{(h)},
+                 - \eta\,C_y\, I_{\mathrm{coal}}^{(h)},
 \end{equation}
 where $C_y$ is the coal displaced abroad, taken from the model as the
 difference in coal-backstop output between the two cases (in gas-energy
 equivalent). Leaked gas that induces new demand rather than displacing coal
 therefore adds its full lifecycle intensity. The coal displaced is
-$\rho\,C_y$, where $\rho$ is the ratio of gas-plant to coal-plant conversion
-efficiency: $\rho=1$ on a fuel basis and $\rho\approx1.4$ on an electricity
-basis (55\% against 39\%), and $\rho\,C_y$ replaces $C_y$ in the equation above.
+$\eta\,C_y$, where $\eta$ is the ratio of gas-plant to coal-plant conversion
+efficiency: $\eta=1$ on a fuel basis and $\eta\approx1.4$ on an electricity
+basis (55\% against 39\%), and $\eta\,C_y$ replaces $C_y$ in the equation above.
 The displacement share at which the two fuels break even is
-$I_{\mathrm{gas}}/(\rho\,I_{\mathrm{coal}})$: 0.83 and 0.92 on the fuel basis and
+$I_{\mathrm{gas}}/(\eta\,I_{\mathrm{coal}})$: 0.83 and 0.92 on the fuel basis and
 0.59 and 0.66 on the electricity basis, at central methane. We convert from model intensity
 units to mass using $1~\mathrm{BCM}$ of gas $\approx 36$~PJ, so that $1$~unit
 of (gCO\textsubscript{2}e~MJ\textsuperscript{-1}~$\times$~BCM)
@@ -685,7 +702,7 @@ region's lifecycle emissions are assembled, without double counting, from the
 upstream emissions of its production (by resource type), the combustion of its
 consumption, the LNG-chain emissions of its LNG exports, and the coal it burns.
 The coupling makes the model a life-cycle model---each iteration returns
-per-region, per-year emissions at both horizons (Extended Data Fig.~1)---and
+per-region, per-year emissions at both horizons (Extended Data Fig.~\ref{fig:flowchart})---and
 uses the same intensities as the ledger for the ESL climate result
 (Supplementary Information).
 
@@ -761,15 +778,18 @@ leaks.}\label{fig:naflows}
 %% ===================================================================
 \backmatter
 \bmhead{Data availability}
-All input data are derived from publicly available sources (Energy Institute
-Statistical Review of World Energy; US Energy Information Administration;
-International Energy Agency; IEA Global Methane Tracker) and are provided in
-the repository. Calibration sources are documented in
-\texttt{CALIBRATION\_NOTES.md}.
+The trade-model inputs are derived from publicly available sources (Energy
+Institute Statistical Review of World Energy; US Energy Information
+Administration; International Energy Agency; IEA Global Methane Tracker) and
+are provided in the repository, together with the derived life-cycle
+intensities needed to reproduce every result. The underlying ecoinvent~3.9.1
+database is licensed and cannot be redistributed; the script that derives the
+intensities from it is provided for licence holders. Calibration sources are
+documented in \texttt{CALIBRATION\_NOTES.md}.
 \bmhead{Code availability}
 The PyPSA model, scenario definitions, ESL drivers, and plotting code are
 available at \texttt{https://github.com/kerdan85/GlobalGasModel} and archived at
-\texttt{https://doi.org/10.5281/zenodo.25703564}.
+\texttt{https://doi.org/10.5281/zenodo.25705474}.
 \bmhead{Author contributions}
 I.G.K. designed and implemented the model and conducted the analysis and
 writing.
