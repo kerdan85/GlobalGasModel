@@ -161,7 +161,7 @@ Australia and Norway as the leading exporters and Europe and the large Asian
 economies as the importers---and projects its evolution to 2050: Russian
 pipeline gas pivots toward China, Qatari LNG expands as new trains start, and
 US LNG, anchored in Europe, grows toward contracted Asian buyers
-(Fig.~\ref{fig:flows}). This calibrated, evolving system---tested out of sample
+(Figs.~\ref{fig:flows} and~\ref{fig:alluvial}). This calibrated, evolving system---tested out of sample
 against historical trade (Supplementary Information)---is the baseline against
 which the sovereignty counterfactual is differenced.
 
@@ -184,6 +184,22 @@ flows, 2025--2050, under the sovereignty case: pipeline gas (blue) and LNG
 (red); countries shaded by region. The 2025 panel is the calibration baseline;
 the corridors leaving the US Gulf are those through which freed gas is
 re-exported.}\label{fig:flows}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{outputs/figures/Y4_scenario_grid.png}
+\caption{\textbf{Who supplies whom, with and without Mexican self-supply.}
+Modelled inter-regional gas trade in 2050. Ribbons run from exporting regions
+(left, coloured by supplier group) to importing regions (right); width is
+proportional to the annual flow, on a common scale. \textbf{(a, b)} No carbon
+price: reference and sovereignty cases. \textbf{(c, d)} A \$42 per tonne carbon
+price on coal: reference and sovereignty cases. The US$\rightarrow$Mexico
+ribbon is present in the reference cases and absent under sovereignty.
+\textbf{(e)} Change in US gas exports by destination, sovereignty minus
+reference: with no carbon price the additional exports go mainly to Europe; with
+a carbon price on coal they go mainly to China and South Asia. The carbon price
+itself draws far more US gas into Asia in both cases (compare c with a); leakage
+is the further increment that Mexican self-supply adds.}\label{fig:alluvial}
 \end{figure}
 
 %% ===================================================================
@@ -217,7 +233,8 @@ leaks.}\label{fig:naflows}
 \end{figure}
 
 
-Under present-day economics, about 14\% of it does: of the $\sim$1{,}120~BCM
+Under present-day economics, about 14\% of it does
+(Fig.~\ref{fig:alluvial}a,b,e): of the $\sim$1{,}120~BCM
 displaced over 2025--2050, $\sim$160~BCM is re-exported and consumed abroad.
 The remaining 86\% is simply \emph{not produced}---absent a profitable outlet it
 stays in the ground, the outcome supply-side climate policy seeks
@@ -262,7 +279,7 @@ Because the freed gas sits at the coal-parity margin, any force that widens the
 margin raises leakage. Two are realistic and policy-relevant, and we treat each
 as an explicit axis. A \emph{carbon price} on coal raises the price at which
 coal-to-gas switching breaks even. Leakage responds almost linearly
-(Fig.~\ref{fig:threshold}b): from $\sim$14\% with no carbon price to $\sim$27\%
+(Fig.~\ref{fig:threshold}b; Fig.~\ref{fig:alluvial}c--e): from $\sim$14\% with no carbon price to $\sim$27\%
 at \$11 per tonne of CO\textsubscript{2}, $\sim$40\% at \$21, $\sim$53\% at \$32
 and $\sim$59\% at \$42---roughly one percentage point of leakage per dollar,
 across a range now in force or proposed in major economies
@@ -337,26 +354,16 @@ domestic shale is costlier than the US gas it replaces, Mexico's marginal gas
 price rises once shale sets it, and the gap to the US price---the
 \emph{sovereignty premium}---widens from $\sim$0.2 in 2025 to
 $\sim$2.2--2.9 (model \$/MMBtu-equivalent) from 2030
-(Fig.~\ref{fig:emissions}b), a rise of about 60\% in the Mexican price. Mexican
+(Supplementary Information), a rise of about 60\% in the Mexican price. Mexican
 demand responds only slightly ($\sim$1~BCM per year), so the displaced imports
 are replaced almost entirely by domestic production rather than by lower
-consumption. Energy sovereignty is therefore not free: Mexico pays a persistent
+consumption (Fig.~\ref{fig:alluvial}). Energy sovereignty is therefore not free: Mexico pays a persistent
 price premium for self-sufficiency, and that premium buys a withdrawal of which
 the global system quietly re-exports a share. The result is distributional: a
 developing economy bears a real, domestic cost, while the emissions
 consequence is realised in markets, and decided by price signals, beyond its
 borders.
 
-\begin{figure}[H]\centering
-\includegraphics[width=\linewidth]{outputs/figures/ESL_improved_base.png}
-\caption{\textbf{Central-case leakage and the sovereignty premium.}
-\textbf{(a)} Energy Sovereignty Leakage (\%) by year over 2025--2050 in the
-central, present-day-price case; single years vary widely around the cumulative
-share of $\sim$14\%. \textbf{(b)} The sovereignty premium---the gap between the
-Mexican and US marginal gas price---which opens as Mexico substitutes costlier
-domestic shale for US imports: the cost borne by Mexico for energy
-sovereignty.}\label{fig:emissions}
-\end{figure}
 
 \section*{Leakage raises emissions unless it displaces coal one-for-one}
 Whether relocated gas raises or lowers emissions turns on two things: how the
@@ -497,18 +504,12 @@ policy is designed to protect.
 \section*{Methods}\label{sec:methods}
 \subsection*{Model structure}
 We formulate global gas trade as a single-snapshot, least-cost optimisation
-implemented in PyPSA \citep{pypsa, HorschPyPSAEur2018}, following established
-practice for open, reproducible energy-system optimisation
-\citep{Pfenninger2014, DeCarolis2017, Chang2021, Ringkjob2018}; per-generator quadratic supply costs make
-it a convex quadratic program (see \emph{Supply curves and convexity} below).
-Although PyPSA was developed for electricity systems, it is a general,
-carrier-agnostic least-cost network-flow optimiser---cost-based supply and
-demand at nodes connected by capacitated links---that has been extended to
-multi-carrier and sector-coupled systems, including gas networks. The global
-gas-trade problem is structurally identical, and PyPSA supplies exactly the
-constructs the mechanism requires: per-generator marginal and quadratic costs,
-capacitated and endogenously-sized links, and nodal dual prices that yield the
-delivered gas price we compare against the coal-parity threshold. The network comprises 19
+implemented in the open-source framework PyPSA \citep{pypsa, HorschPyPSAEur2018},
+following established practice for open, reproducible energy-system
+optimisation \citep{Pfenninger2014, DeCarolis2017, Chang2021, Ringkjob2018}.
+Per-generator quadratic supply costs make it a convex quadratic program (see
+\emph{Supply curves and convexity} below), and nodal dual prices give the
+delivered gas price in each region. The network comprises 19
 regional market nodes, whose roles and constituent countries are listed in
 Supplementary Tables~S1 and~S2. Each region carries one or
 more production \emph{generators} disaggregated by resource type, demand
@@ -749,7 +750,7 @@ the repository. Calibration sources are documented in
 \bmhead{Code availability}
 The PyPSA model, scenario definitions, ESL drivers, and plotting code are
 available at \texttt{https://github.com/kerdan85/GlobalGasModel} and archived at
-\texttt{https://doi.org/10.5281/zenodo.25699879}.
+\texttt{https://doi.org/10.5281/zenodo.25700253}.
 \bmhead{Author contributions}
 I.G.K. designed and implemented the model and conducted the analysis and
 writing.

@@ -132,6 +132,126 @@ def trade_alluvial(years=None):
     print("Y1 written")
 
 
+def _pair(fs, titles, fname):
+    """Two alluvial panels on a common scale and a common region order."""
+    allf = pd.concat(fs)
+    grp_rank = list(GCOL)
+    src_order = sorted(allf["src"].unique(),
+                       key=lambda s: (grp_rank.index(GROUP.get(s, "Australia")),
+                                      -allf.loc[allf["src"] == s, "Flow"].sum()))
+    dst_order = allf.groupby("dst")["Flow"].sum().sort_values(ascending=False).index.tolist()
+    scale = 1.0 / max(f["Flow"].sum() for f in fs); gap = 0.018
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 4.4))
+    tops = []
+    for ax, f, title, lab in zip(axs, fs, titles, "ab"):
+        tops.append(_alluvial(ax, f, scale, src_order, dst_order, gap))
+        ax.text(0.5, 1.0, f"{title}   ({f['Flow'].sum():,.0f} BCM traded)", transform=ax.transAxes,
+                ha="center", va="bottom", fontsize=7, color=INK)
+        ax.text(-0.02, 1.0, lab, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
+    for ax in axs:
+        ax.set_ylim(max(tops) + 0.01, -0.01)
+    handles = [Rectangle((0, 0), 1, 1, fc=c, ec="none") for c in GCOL.values()]
+    fig.legend(handles, GCOL.keys(), loc="lower center", ncol=5, fontsize=6.5,
+               title="Exporting region", title_fontsize=6.5, handlelength=1.2, columnspacing=1.4)
+    fig.tight_layout(rect=[0, 0.07, 1, 0.97])
+    fig.savefig(os.path.join(_FIG, fname), dpi=300)
+    plt.close(fig)
+    print(fname, "written")
+
+
+def scenario_alluvial(year=None, case="no carbon price", fname="Y3_scenario_alluvial.png"):
+    """Reference vs sovereignty trade pattern in one year (default: last model
+    year), from outputs/scenario_flows.csv (run_scenario_flows.py)."""
+    p = os.path.join(_OUT, "scenario_flows.csv")
+    if not os.path.exists(p):
+        print("Y3 skipped: run run_scenario_flows.py first"); return
+    d = pd.read_csv(p)
+    year = int(d["Year"].max()) if year is None else year
+    d = d[(d["Year"] == year) & (d["Case"] == case)]
+    fs = [d[d["Scenario"] == s][["src", "dst", "Flow"]] for s in ("reference", "sovereignty")]
+    _pair(fs, [f"Reference, {year}", f"Sovereignty, {year}"], fname)
+
+
+def _case_label(c):
+    """'carbon price $42/tCO2' -> mathtext-safe label with a subscript."""
+    return c.replace("$", chr(92) + "$").replace("tCO2", "tCO$_2$")
+
+
+def scenario_grid(year=None, fname="Y4_scenario_grid.png"):
+    """Main-text figure: reference vs sovereignty trade pattern (columns) with
+    no carbon price and with a carbon price on coal (rows), plus the change in
+    US exports by destination. Needs outputs/scenario_flows.csv."""
+    p = os.path.join(_OUT, "scenario_flows.csv")
+    if not os.path.exists(p):
+        print("Y4 skipped: run run_scenario_flows.py first"); return
+    d = pd.read_csv(p)
+    year = int(d["Year"].max()) if year is None else year
+    d = d[d["Year"] == year]
+    cases = sorted(d["Case"].unique(), key=lambda c: (not c.lower().startswith("no"), c))
+    scen = ("reference", "sovereignty")
+    fs = {(c, s): d[(d["Case"] == c) & (d["Scenario"] == s)][["src", "dst", "Flow"]]
+          for c in cases for s in scen}
+    allf = pd.concat(fs.values())
+    grp_rank = list(GCOL)
+    src_order = sorted(allf["src"].unique(),
+                       key=lambda s: (grp_rank.index(GROUP.get(s, "Australia")),
+                                      -allf.loc[allf["src"] == s, "Flow"].sum()))
+    dst_order = allf.groupby("dst")["Flow"].sum().sort_values(ascending=False).index.tolist()
+    scale = 1.0 / max(f["Flow"].sum() for f in fs.values()); gap = 0.018
+
+    fig = plt.figure(figsize=(7.2, 9.4))
+    gs = fig.add_gridspec(2, 2, hspace=0.09, wspace=0.05,
+                          left=0.02, right=0.98, top=0.972, bottom=0.335)
+    labels = iter("abcd"); tops, axs = [], []
+    for r, c in enumerate(cases):
+        for k, s in enumerate(scen):
+            ax = fig.add_subplot(gs[r, k]); axs.append(ax)
+            f = fs[(c, s)]
+            tops.append(_alluvial(ax, f, scale, src_order, dst_order, gap))
+            ctxt = _case_label(c)
+            ax.text(0.5, 1.0, f"{s.capitalize()}, {ctxt}"
+                              f"   ({f['Flow'].sum():,.0f} BCM)",
+                    transform=ax.transAxes, ha="center", va="bottom", fontsize=6.5, color=INK)
+            ax.text(-0.02, 1.0, next(labels), transform=ax.transAxes, fontsize=8,
+                    fontweight="bold", va="bottom")
+    for ax in axs:
+        ax.set_ylim(max(tops) + 0.01, -0.01)
+
+    # ---- e: change in US exports by destination (sovereignty minus reference)
+    ax = fig.add_axes([0.12, 0.085, 0.84, 0.185])
+    us = {(c, s): fs[(c, s)][fs[(c, s)]["src"] == "USA"].groupby("dst")["Flow"].sum()
+          for c in cases for s in scen}
+    delta = pd.DataFrame({c: us[(c, "sovereignty")].sub(us[(c, "reference")], fill_value=0.0)
+                          for c in cases}).fillna(0.0)
+    delta = delta[(delta.abs() > 0.5).any(axis=1)]
+    order = ["MEXICO"] + [k for k in delta.abs().max(axis=1).sort_values(ascending=False).index
+                          if k != "MEXICO"]
+    delta = delta.loc[[k for k in order if k in delta.index]]
+    x = np.arange(len(delta)); w = 0.38
+    cols = ["#9A9A96", "#A8705E"]
+    for i, c in enumerate(cases):
+        v = delta[c].values
+        ax.bar(x + (i - 0.5) * w, v, w, color=cols[i % 2], label=_case_label(c))
+        for xi, vi in zip(x + (i - 0.5) * w, v):
+            if abs(vi) >= 0.5:
+                ax.text(xi, vi + (2.5 if vi >= 0 else -2.5), f"{vi:+.0f}", ha="center",
+                        va="bottom" if vi >= 0 else "top", fontsize=6, color=INK)
+    ax.axhline(0, color=INK, lw=0.6)
+    ax.set_xticks(x); ax.set_xticklabels([NICE.get(k, k) for k in delta.index])
+    ax.set_ylabel(f"Change in US gas exports, {year}\n(sovereignty minus reference, BCM)")
+    lo, hi = delta.values.min(), delta.values.max()
+    ax.set_ylim(lo - 14, hi + 14)
+    ax.legend(loc="lower right", frameon=False)
+    ax.text(-0.115, 1.02, "e", transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
+    handles = [Rectangle((0, 0), 1, 1, fc=c, ec="none") for c in GCOL.values()]
+    fig.legend(handles, GCOL.keys(), loc="lower center", ncol=5, fontsize=6.5, frameon=False,
+               title="Exporting region (panels a\u2013d)", title_fontsize=6.5,
+               handlelength=1.2, columnspacing=1.4)
+    fig.savefig(os.path.join(_FIG, fname), dpi=300)
+    plt.close(fig)
+    print(fname, "written")
+
+
 def displaced_sankey():
     """Cumulative 2025-2050 fate of the displaced gas: no carbon price vs the
     highest carbon price in outputs/carbon_sweep_years.csv."""
@@ -192,3 +312,5 @@ if __name__ == "__main__":
     apply_nature_style()
     trade_alluvial()
     displaced_sankey()
+    scenario_alluvial()
+    scenario_grid()
