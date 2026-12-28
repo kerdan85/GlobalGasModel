@@ -1,8 +1,7 @@
 %% ====================================================================
 %%  Springer Nature LaTeX template  (sn-jnl.cls)  --  Nature style
 %% --------------------------------------------------------------------
-%%  Title: Energy sovereignty leakage: gas import substitution could
-%%         relocate global emissions to mid-century
+%%  Title: Coal carbon pricing amplifies energy sovereignty leakage in global gas markets
 %%
 %%  This file uses the official Springer Nature article template, which
 %%  Nature Portfolio journals (incl. Nature Energy) accept. To compile
@@ -55,26 +54,26 @@
 \raggedbottom
 \begin{document}
 %% ---- title ---------------------------------------------------------
-\title[Energy Sovereignty Leakage]{Energy sovereignty leakage: gas import
-substitution could relocate global emissions to mid-century}
+\title[Energy Sovereignty Leakage]{Coal carbon pricing amplifies energy
+sovereignty leakage in global gas markets}
 %% ---- authors -------------------------------------------------------
 \author*[1]{\fnm{Iv\'an} \sur{Garc\'ia Kerdan}}\email{i.garciakerdan@tec.mx}
 \affil[1]{\orgname{Tecnol\'ogico de Monterrey},
   \orgaddress{\city{Mexico City}, \country{Mexico}}}
 %% ---- abstract & keywords ------------------------------------------
-\abstract{Nations are cutting gas imports to assert energy sovereignty---from
-Europe's retreat from Russian gas to Mexico's push for domestic shale---on the
-assumption that this lowers both dependence and global gas use. We show the
-second assumption holds only in part, and name the shortfall \emph{Energy
-Sovereignty Leakage} (ESL): the fraction of a sovereignty-driven import cut that
-reappears as gas consumption elsewhere. Using a 19-region global gas-trade model
-for 2025--2050, we find that about 14\% of the US gas displaced by Mexican
-self-supply is re-exported at today's prices, and that leakage rises steadily
-with the forces reshaping gas markets: a carbon price on coal of \$40 per tonne
-lifts it above 55\%, whereas a lifecycle-complete carbon price holds it near its
-baseline. Because only about three-fifths of the leaked gas displaces coal, relocation
-raises global emissions, more so at high upstream methane. Energy sovereignty
-reshapes rather than removes global gas use.}
+\abstract{Carbon pricing and energy sovereignty are pursued as separate agendas.
+We show that they interact: a carbon price on coal can quadruple the leakage
+caused by another country's pursuit of gas self-sufficiency. We define
+\emph{Energy Sovereignty Leakage} (ESL) as the fraction of a sovereignty-driven
+import cut that reappears as gas consumption elsewhere, and quantify it with a
+19-region global gas-trade model for 2025--2050, using Mexico's replacement of
+US pipeline gas with domestic shale as the test case. At today's prices about
+14\% of the displaced US gas is re-exported. Under a \$42 per tonne carbon price
+on coal the share reaches 59\%, whereas a carbon price that also covers the
+lifecycle emissions of gas holds it near its baseline. Because only about
+three-fifths of the leaked gas displaces coal, relocation raises global
+emissions. Sovereignty over supply does not confer control over the climate
+outcome.}
 \keywords{energy sovereignty, carbon leakage, natural gas, LNG, methane,
 energy security, global gas trade, PyPSA}
 \maketitle
@@ -132,7 +131,9 @@ has a sharp empirical anchor in gas re-exported as liquefied natural gas (LNG)
 to Asia, where the competing fuel is coal. Two realistic, policy-driven forces
 raise the dose---a security premium importers pay for reliable supply, and a
 carbon price that raises the cost of coal---so the instruments of the energy
-transition can themselves amplify leakage.
+transition can themselves amplify leakage. In our central case a carbon price
+on coal of about \$40 per tonne quadruples the leak, while a price that covers
+the full life cycle of gas does not.
 
 
 We test the mechanism on its most policy-relevant instance. Mexico is now the
@@ -197,7 +198,8 @@ price on coal: reference and sovereignty cases. The US$\rightarrow$Mexico
 ribbon is present in the reference cases and absent under sovereignty.
 \textbf{(e)} Change in US gas exports by destination, sovereignty minus
 reference: with no carbon price the additional exports go mainly to Europe; with
-a carbon price on coal they go mainly to China and South Asia. The carbon price
+a carbon price on coal they go mainly to China, with smaller volumes to South
+and Northeast Asia. The carbon price
 itself draws far more US gas into Asia in both cases (compare c with a); leakage
 is the further increment that Mexican self-supply adds.}\label{fig:alluvial}
 \end{figure}
@@ -274,7 +276,7 @@ margin---a reliability premium or a carbon price---change how much of it
 leaks.}\label{fig:arbitrage}
 \end{figure}
 
-\section*{Leakage rises with carbon prices and security premiums}
+\section*{A carbon price on coal quadruples leakage; a complete price contains it}
 Because the freed gas sits at the coal-parity margin, any force that widens the
 margin raises leakage. Two are realistic and policy-relevant, and we treat each
 as an explicit axis. A \emph{carbon price} on coal raises the price at which
@@ -429,12 +431,13 @@ cannot see. Import substitution is assumed to cut both dependence and emissions,
 but in a fungible global market the displaced supplier's gas can be redirected
 rather than retired. ESL measures how much is---and, like carbon leakage, the
 rebound effect and the green paradox, it turns a diffuse intuition into a
-quantity that can be estimated, bounded and priced. Our central finding is that
-this quantity is modest but not zero at today's prices---about a seventh of the
-freed gas in our central case---and that it is not a constant: it grows with the delivered-cost
-advantage of gas over the fuel it competes with, and the forces that widen that
-advantage---a security premium for trusted supply, a carbon price on coal---are
-the very instruments of the current energy transition.
+quantity that can be estimated, bounded and priced. Our central finding is an
+interaction. The quantity is modest at today's prices---about a seventh of the
+freed gas in our central case---but a carbon price on coal, the standard
+instrument of climate policy, multiplies it roughly fourfold, whereas a price
+that covers the full life cycle of gas does not. Security policy in one country
+and climate policy in others thus jointly produce an outcome that neither
+intends.
 
 This connects two literatures usually kept apart: the geopolitics of energy
 security and the climate accounting of gas, which has documented the methane and
@@ -750,7 +753,7 @@ the repository. Calibration sources are documented in
 \bmhead{Code availability}
 The PyPSA model, scenario definitions, ESL drivers, and plotting code are
 available at \texttt{https://github.com/kerdan85/GlobalGasModel} and archived at
-\texttt{https://doi.org/10.5281/zenodo.25700253}.
+\texttt{https://doi.org/10.5281/zenodo.25703564}.
 \bmhead{Author contributions}
 I.G.K. designed and implemented the model and conducted the analysis and
 writing.

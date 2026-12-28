@@ -1,7 +1,6 @@
 # Energy Sovereignty Leakage (ESL): a global gas-trade model
 
-Code and data for the paper **"Energy sovereignty leakage: gas import
-substitution could relocate global emissions to mid-century."**
+Code and data for the paper **"Coal carbon pricing amplifies energy sovereignty leakage in global gas markets."**
 
 This repository contains a 19-region, least-cost global gas-trade optimisation
 (2025–2050; snapshots every five years, counterfactual solved every second year) built on [PyPSA](https://pypsa.org), coupled to a
