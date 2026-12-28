@@ -1,6 +1,6 @@
 # Energy Sovereignty Leakage (ESL): a global gas-trade model
 
-Code and data for the paper **"Coal-only carbon pricing can amplify energy-sovereignty leakage in global gas markets."**
+Code and data for the paper **"Carbon accounting determines whether energy sovereignty relocates or retires gas."**
 
 This repository contains a 19-region, least-cost global gas-trade optimisation
 (2025–2050; snapshots every five years, counterfactual solved every second year) built on [PyPSA](https://pypsa.org), coupled to a
@@ -11,10 +11,15 @@ of US pipeline imports with domestic shale as the test case.
 
 ## What the model shows
 
-- At today's prices about **14%** of the US gas displaced by Mexican self-supply
+- With no carbon price about **14%** of the US gas displaced by Mexican self-supply
   is re-exported (cumulative share, 2025–2050; median 19%, 90% interval 6–39%
   across parameter uncertainty). The rest stays unproduced.
-- Leakage is a **dose–response**: it rises with a **coal-only carbon price**
+- Under **today's regional carbon prices** (combustion of both coal and gas
+  priced; `run_realistic_pricing.py`, `data/carbon_prices.csv`) leakage is about
+  **20%**. With every importing region at the European price it is **36%** when
+  only combustion is priced and **10%** when extraction (coal-mine methane,
+  upstream methane, LNG chain) is priced too.
+- As an upper bound, leakage rises with a stylised **coal-only carbon price**
   (about 40% at $21 and 59% at $42 per tCO₂). A life-cycle carbon price on both
   fuels (coal including mine methane) holds it at 13–30%. The amplification needs spare US export capacity and a
   switchable coal fleet abroad.

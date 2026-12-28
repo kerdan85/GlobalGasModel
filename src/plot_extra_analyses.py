@@ -135,32 +135,58 @@ def fate_of_freed_gas():
 
 
 def complete_pricing():
-    """Coal-only carbon price vs a life-cycle price on BOTH fuels. Uses
-    outputs/pricing_designs.csv (run_reviewer_robustness.py) when present,
-    otherwise the older outputs/policy_complete_pricing.csv."""
-    p_new = os.path.join(_OUT, "pricing_designs.csv")
-    p_old = os.path.join(_OUT, "policy_complete_pricing.csv")
-    fig, ax = plt.subplots(figsize=(5.0, 3.3))
-    if os.path.exists(p_new):
-        df = pd.read_csv(p_new)
-        styles = [("coal-only", "o-", BRICK, "coal-only carbon price"),
-                  ("both life-cycle", "s--", "#5E7488", "life-cycle price on coal and gas"),
-                  ("coal + gas LC", "^:", "#A9B4BE",
-                   "coal combustion price + life-cycle charge on gas")]
-        for key, fmt, col, lab in styles:
-            d = df[df.Design == key]
-            ax.plot(d.carbon_price, d.cum_ESL, fmt, color=col, ms=4, label=lab)
-    elif os.path.exists(p_old):
-        df = pd.read_csv(p_old)
-        ax.plot(df.carbon_price, df.ESL_asymmetric, "o-", color=BRICK, ms=4,
-                label="coal-only carbon price")
-        ax.plot(df.carbon_price, df.ESL_complete, "s--", color="#5E7488", ms=4,
-                label="coal combustion price + life-cycle charge on gas")
-    else:
-        print("X4 skipped: run run_reviewer_robustness.py first"); return
-    ax.set_xlabel("Carbon price (\\$/tCO$_2$)")
-    ax.set_ylabel("Energy Sovereignty Leakage (%)\n(cumulative 2025\u20132050)")
-    ax.set_ylim(0, None); ax.legend()
+    """Fig. 6. (a) Leakage under carbon prices as they exist, by region, for two
+    carbon-accounting rules (outputs/realistic_pricing.csv, from
+    run_realistic_pricing.py). (b) A uniform carbon price under three designs,
+    the coal-only design being an upper bound (outputs/pricing_designs.csv,
+    from run_reviewer_robustness.py)."""
+    p_real = os.path.join(_OUT, "realistic_pricing.csv")
+    p_des = os.path.join(_OUT, "pricing_designs.csv")
+    if not (os.path.exists(p_real) and os.path.exists(p_des)):
+        print("X4 skipped: run run_realistic_pricing.py and run_reviewer_robustness.py first")
+        return
+    STEEL, LIGHT = "#5E7488", "#A9B4BE"
+    real = pd.read_csv(p_real); des = pd.read_csv(p_des)
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.2, 3.2),
+                                 gridspec_kw=dict(width_ratios=[1.15, 1.0]))
+
+    # ---- a: regional prices, two accounting rules
+    levels = ["no carbon price", "today's regional prices", "regional prices x2",
+              "regional prices x3", "all regions at EU price"]
+    labels = ["no carbon\nprice", "today's\nprices", "today's\n\u00d72",
+              "today's\n\u00d73", "all regions\nat EU price"]
+    comb = real[real.Accounting.str.startswith("combustion")].set_index("Level").cum_ESL
+    life = real[real.Accounting.str.startswith("including")].set_index("Level").cum_ESL
+    w = 0.38
+    for i, lv in enumerate(levels):
+        if lv == "no carbon price":
+            ax.bar(i, comb[lv], 2 * w, color="#C9C9C5")
+            ax.text(i, comb[lv] + 0.8, f"{comb[lv]:.0f}", ha="center", fontsize=6)
+            continue
+        ax.bar(i - w / 2, comb[lv], w, color=BRICK,
+               label="combustion only (regular)" if i == 1 else None)
+        ax.bar(i + w / 2, life[lv], w, color=STEEL,
+               label="including extraction" if i == 1 else None)
+        ax.text(i - w / 2, comb[lv] + 0.8, f"{comb[lv]:.0f}", ha="center", fontsize=6)
+        ax.text(i + w / 2, life[lv] + 0.8, f"{life[lv]:.0f}", ha="center", fontsize=6)
+    ax.set_xticks(range(len(levels))); ax.set_xticklabels(labels, fontsize=6)
+    ax.set_ylabel("Energy Sovereignty Leakage (%)\n(cumulative 2025\u20132050)", fontsize=6.5)
+    ax.set_ylim(0, 75); ax.tick_params(axis="y", labelsize=6)
+    ax.legend(loc="upper left", title="Carbon accounting", fontsize=6,
+              title_fontsize=6, frameon=False)
+    ax.set_title("a", loc="left", fontweight="bold", fontsize=8)
+
+    # ---- b: uniform price, three designs
+    styles = [("coal-only", "o-", BRICK, "coal only (upper bound)"),
+              ("both life-cycle", "s--", STEEL, "life cycle, both fuels"),
+              ("coal + gas LC", "^:", LIGHT, "coal combustion + gas life cycle")]
+    for key, fmt, col, lab in styles:
+        d = des[des.Design == key]
+        bx.plot(d.carbon_price, d.cum_ESL, fmt, color=col, ms=3.5, label=lab)
+    bx.set_xlabel("Uniform carbon price (\\$/tCO$_2$)", fontsize=6.5)
+    bx.set_ylim(0, 75); bx.tick_params(labelsize=6)
+    bx.legend(loc="upper left", fontsize=6, frameon=False)
+    bx.set_title("b", loc="left", fontweight="bold", fontsize=8)
     fig.tight_layout()
     fig.savefig(os.path.join(_FIG, "X4_complete_pricing.png"), dpi=300)
     plt.close(fig)

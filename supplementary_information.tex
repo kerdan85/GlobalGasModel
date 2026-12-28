@@ -1,6 +1,6 @@
 %% ====================================================================
 %%  Supplementary Information
-%%  "Coal-only carbon pricing can amplify energy-sovereignty leakage in global gas markets"
+%%  "Carbon accounting determines whether energy sovereignty relocates or retires gas"
 %%
 %%  Standalone LaTeX (compile separately, or \input into the main file).
 %%  Uses the same sn-bibliography.bib. Figure paths point at outputs/figures.
@@ -60,8 +60,7 @@
 \makeatother
 
 \title{\textbf{Supplementary Information}\\[4pt]
-Coal-only carbon pricing can amplify energy-sovereignty leakage in global gas
-markets}
+Carbon accounting determines whether energy sovereignty relocates or retires gas}
 \author{}
 \date{}
 
@@ -515,7 +514,78 @@ price $\tau$. Line: cumulative share, 2025--2050; dots: single years;
 band: their interquartile range.}\label{fig:carbonsweep}
 \end{figure}
 
-\paragraph{Carbon-pricing designs.} Three designs of the same carbon price are
+\paragraph{Carbon prices as they exist.} The central policy case applies carbon
+prices by region, charged where the fuel is burned, on both coal and gas
+(\texttt{run\_realistic\_pricing.py}; \texttt{data/carbon\_prices.csv}).
+Table~\ref{tab:carbonprices} gives the prices, which approximate the main
+compliance scheme of each importing region in 2025--2026
+\citep{icap2026, worldbank_carbon2026} and are held constant to 2050. Two
+accounting rules are compared. Under \emph{combustion accounting}, the rule of
+existing schemes, coal is charged 0.095 and gas 0.053~tCO\textsubscript{2} per
+MMBtu. Under \emph{accounting that includes extraction}, coal is charged at its
+life-cycle intensity including coal-mine methane (0.114) and gas at the
+life-cycle intensity of delivered shale-LNG including upstream methane and the
+LNG chain (0.095). Charging gas use at a node is implemented by raising the
+coal-parity prices there by the difference between the two charges and lowering
+the demand-response steps by the gas charge; gas in transit is not charged.
+
+Table~\ref{tab:realistic} gives the results. Under today's prices leakage is
+20\% with combustion accounting and 24\% when extraction is counted: Asian
+prices are too low for the accounting rule to matter, and the higher charge on
+gas use in Europe changes the reference case as much as the response. As
+prices rise the two rules diverge. With every importing region at the European
+price, leakage is 36\% under combustion accounting and 10\% when extraction is
+counted, and in the latter case 95\% of the leaked gas displaces coal, so that
+leakage lowers emissions. The response is not monotonic in the price level
+(31\% at twice today's prices, 26\% at three times), as with the single-year
+values elsewhere in this framework. Three caveats apply. The prices are
+approximate; those for Northeast and Southeast Asia aggregate several schemes
+and are the least certain. Every scheme is treated as a full charge on each
+tonne, which overstates intensity-based schemes such as China's, where
+allowances are allocated against fuel-specific benchmarks. And prices are held
+constant, whereas several schemes are being tightened.
+
+\begin{table}[H]\centering
+\caption{Regional carbon prices used in the central policy case (USD per tonne
+of CO\textsubscript{2}; approximate 2025--2026 levels, held constant). Regions
+not listed carry no carbon price.}\label{tab:carbonprices}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Region & Price & Scheme \\
+\midrule
+Europe         & 85 & EU Emissions Trading System \\
+China          & 12 & National emissions trading scheme \\
+Northeast Asia & 8  & Korea ETS, Japan GX-ETS, Taiwan carbon fee \\
+Southeast Asia & 2  & Indonesia ETS and pilot schemes \\
+South Asia     & 0  & India CCTS (launched 2026; no effective price yet) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Cumulative Energy Sovereignty Leakage, 2025--2050, under regional
+carbon prices and two carbon-accounting rules. Coal share is the fraction of
+leaked gas that displaces coal. Net emissions are the range across the fuel
+and electricity bases ($\eta=1$ and 1.4) on a 100-year GWP, computed from the
+leaked volume and the rounded coal share.}\label{tab:realistic}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Price level & Accounting & Leakage (\%) & Coal share (\%) & Net emissions (Mt) \\
+\midrule
+No carbon price          & ---                  & 14.2 & 60 & $-6$ to $+143$ \\
+Today's regional prices  & Combustion           & 19.7 & 62 & $-33$ to $+188$ \\
+                         & Including extraction & 23.5 & 77 & $-277$ to $+68$ \\
+Twice today's            & Combustion           & 30.7 & 73 & $-268$ to $+142$ \\
+                         & Including extraction & 22.6 & 73 & $-206$ to $+109$ \\
+Three times today's      & Combustion           & 26.1 & 73 & $-224$ to $+118$ \\
+                         & Including extraction & 21.7 & 73 & $-199$ to $+105$ \\
+All regions at EU price  & Combustion           & 36.4 & 48 & $+236$ to $+520$ \\
+                         & Including extraction & 10.2 & 95 & $-246$ to $-59$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Stylised carbon-pricing designs.} Three stylised designs of a uniform carbon price are
 compared (\texttt{run\_reviewer\_robustness.py}; Table~\ref{tab:pricing}). The
 \emph{coal-only} price falls on coal combustion (0.095~tCO\textsubscript{2} per
 MMBtu). The \emph{life-cycle price on both fuels} charges coal at its
@@ -1127,7 +1197,7 @@ licensed and is not redistributed. Model code
 (PyPSA), scenario definitions, the ESL and sweep drivers, and all
 plotting scripts are available at
 \texttt{https://github.com/kerdan85/GlobalGasModel} and archived at
-\texttt{https://doi.org/10.5281/zenodo.25705474}. Calibration sources
+\texttt{https://doi.org/10.5281/zenodo.25706879}. Calibration sources
 and assumptions are documented in \texttt{CALIBRATION\_NOTES.md}.
 
 \bibliographystyle{plainnat}

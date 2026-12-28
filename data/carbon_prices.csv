@@ -1,0 +1,10 @@
+# Carbon price applied to fossil-fuel combustion in each importing region, USD per tCO2.
+# Approximate price levels of the main compliance scheme in each region (2025-2026), held
+# constant over the horizon ("policies as they stand"). Regions not listed: no carbon price.
+# VERIFY against ICAP (2026) Emissions Trading Worldwide and World Bank (2026) State and Trends.
+Region,Price,Scheme,Note
+EUROPE,85,EU ETS,2025 average about USD 85/t
+CHINA,12,China national ETS,CEA about CNY 88/t in Dec 2026; intensity-based so the incentive is overstated
+NORTHEAST_ASIA,8,K-ETS / GX-ETS / Taiwan carbon fee,Korea about USD 6; Taiwan fee USD 9.6; Japan GX-ETS band (to verify)
+SOUTHEAST_ASIA,2,Indonesia ETS and others,low or pilot schemes (to verify)
+SOUTH_ASIA,0,India CCTS,intensity-based scheme launched 2026; no effective price yet

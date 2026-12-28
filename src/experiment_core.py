@@ -28,6 +28,14 @@ from src.persistence import apply_capacity_floor, record_capacity
 _US_BASE0 = 2.3   # nominal tranche-0 cost in us_supply_curve.csv
 
 
+# carbon content charged per MMBtu of fuel, tCO2(e)/MMBtu: (coal, gas)
+#   combustion : coal 0.095, gas 0.053 (CO2 at the point of combustion)
+#   lifecycle  : coal 108 gCO2e/MJ incl. coal-mine methane; delivered shale-LNG
+#                89.75 gCO2e/MJ incl. upstream methane (2.5%) and the LNG chain
+CARBON_FACTORS = {"combustion": (0.095, 0.053),
+                  "lifecycle": (108.0 * 1055.0 / 1e6, 89.75 * 1055.0 / 1e6)}
+
+
 def _get(p, key):
     return p.get(key, getattr(config, key.upper(), None))
 
@@ -120,6 +128,28 @@ def solve_case(year, scenario, p, built, coalswitch_override=None):
             for nm in n.generators.index:
                 if nt.get(nm) == "coal_backstop":
                     n.generators.loc[nm, "marginal_cost"] += delta
+    # REGIONAL carbon prices (realistic case): each importing region has its own
+    # carbon price tau_r ($/tCO2), charged where the fuel is BURNED, on both coal
+    # and gas. p["regional_carbon"] = {region: tau_r};
+    # p["carbon_accounting"] = "combustion" (default; regular accounting) or
+    # "lifecycle" (also counts extraction: coal-mine methane; upstream methane
+    # and the LNG chain of gas). Taxing gas use at a node is equivalent to
+    # shifting the cost of every alternative to gas at that node: the coal
+    # backstops rise by (c_coal - c_gas)*tau_r and the demand-response steps
+    # fall by c_gas*tau_r. Gas in transit through the node is not charged.
+    rc = p.get("regional_carbon")
+    if rc:
+        c_coal, c_gas = CARBON_FACTORS[p.get("carbon_accounting", "combustion")]
+        ntr = n.generators["node_type"] if "node_type" in n.generators.columns else None
+        if ntr is not None:
+            for nm in n.generators.index:
+                tau = float(rc.get(n.generators.loc[nm, "bus"], 0.0))
+                if not tau:
+                    continue
+                if ntr.get(nm) == "coal_backstop":
+                    n.generators.loc[nm, "marginal_cost"] += (c_coal - c_gas) * tau
+                elif ntr.get(nm) == "demand_curve":
+                    n.generators.loc[nm, "marginal_cost"] -= c_gas * tau
     if p.get("us_lng_capital") is not None and "USA_US_LNG" in n.links.index:
         if bool(n.links.loc["USA_US_LNG", "p_nom_extendable"]):
             n.links.loc["USA_US_LNG", "capital_cost"] = p["us_lng_capital"]

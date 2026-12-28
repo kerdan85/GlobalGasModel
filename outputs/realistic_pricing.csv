@@ -1,0 +1,10 @@
+Level,Accounting,cum_ESL,displaced_BCM,leak_BCM,coal_share_pct
+no carbon price,combustion only (regular),14.2,1119,159,60
+today's regional prices,combustion only (regular),19.7,1160,229,62
+today's regional prices,including extraction (life cycle),23.5,1223,288,77
+regional prices x2,combustion only (regular),30.7,1175,361,73
+regional prices x2,including extraction (life cycle),22.6,1229,278,73
+regional prices x3,combustion only (regular),26.1,1153,301,73
+regional prices x3,including extraction (life cycle),21.7,1234,268,73
+all regions at EU price,combustion only (regular),36.4,1046,381,48
+all regions at EU price,including extraction (life cycle),10.2,1236,127,95

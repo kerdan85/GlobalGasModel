@@ -174,11 +174,10 @@ def scenario_alluvial(year=None, case="no carbon price", fname="Y3_scenario_allu
 
 def _case_label(c):
     """'carbon price $42/tCO2' -> mathtext-safe label with a subscript."""
-    c = c if c.startswith(("no ", "coal-only")) else "coal-only " + c
     return c.replace("$", chr(92) + "$").replace("tCO2", "tCO$_2$")
 
 
-def scenario_grid(year=None, fname="Y4_scenario_grid.png"):
+def scenario_grid(year=None, fname="Y4_scenario_grid.png", rows=None):
     """Main-text figure: reference vs sovereignty trade pattern (columns) with
     no carbon price and with a carbon price on coal (rows), plus the change in
     US exports by destination. Needs outputs/scenario_flows.csv."""
@@ -186,9 +185,15 @@ def scenario_grid(year=None, fname="Y4_scenario_grid.png"):
     if not os.path.exists(p):
         print("Y4 skipped: run run_scenario_flows.py first"); return
     d = pd.read_csv(p)
+    d_all = d.copy()
     year = int(d["Year"].max()) if year is None else year
     d = d[d["Year"] == year]
-    cases = sorted(d["Case"].unique(), key=lambda c: (not c.lower().startswith("no"), c))
+    seen = list(dict.fromkeys(d["Case"]))
+    pref = ["no carbon price", "today's carbon prices",
+            "EU price everywhere, combustion priced",
+            "EU price everywhere, extraction also priced"]
+    cases = [c for c in pref if c in seen] + sorted(c for c in seen if c not in pref)
+    grid = [c for c in (rows or cases[:2]) if c in cases][:2]
     scen = ("reference", "sovereignty")
     fs = {(c, s): d[(d["Case"] == c) & (d["Scenario"] == s)][["src", "dst", "Flow"]]
           for c in cases for s in scen}
@@ -204,7 +209,7 @@ def scenario_grid(year=None, fname="Y4_scenario_grid.png"):
     gs = fig.add_gridspec(2, 2, hspace=0.09, wspace=0.05,
                           left=0.02, right=0.98, top=0.972, bottom=0.335)
     labels = iter("abcd"); tops, axs = [], []
-    for r, c in enumerate(cases):
+    for r, c in enumerate(grid):
         for k, s in enumerate(scen):
             ax = fig.add_subplot(gs[r, k]); axs.append(ax)
             f = fs[(c, s)]
@@ -218,31 +223,42 @@ def scenario_grid(year=None, fname="Y4_scenario_grid.png"):
     for ax in axs:
         ax.set_ylim(max(tops) + 0.01, -0.01)
 
-    # ---- e: change in US exports by destination (sovereignty minus reference)
+    # ---- e: CUMULATIVE change in US exports by destination over the horizon
+    # (sovereignty minus reference, trapezoid over the solved years). Mexico,
+    # whose imports are the displaced volume itself, is left out of the bars.
+    from src.yeartab import integrate
     ax = fig.add_axes([0.12, 0.085, 0.84, 0.185])
-    us = {(c, s): fs[(c, s)][fs[(c, s)]["src"] == "USA"].groupby("dst")["Flow"].sum()
-          for c in cases for s in scen}
-    delta = pd.DataFrame({c: us[(c, "sovereignty")].sub(us[(c, "reference")], fill_value=0.0)
+    usa = d_all[d_all["src"] == "USA"]
+    yrs = sorted(usa["Year"].unique())
+
+    def _cum(c, s):
+        t = (usa[(usa["Case"] == c) & (usa["Scenario"] == s)]
+             .pivot_table(index="Year", columns="dst", values="Flow", aggfunc="sum")
+             .reindex(yrs).fillna(0.0))
+        return pd.Series({k: integrate(yrs, t[k].values) for k in t.columns})
+
+    delta = pd.DataFrame({c: _cum(c, "sovereignty").sub(_cum(c, "reference"), fill_value=0.0)
                           for c in cases}).fillna(0.0)
-    delta = delta[(delta.abs() > 0.5).any(axis=1)]
-    order = ["MEXICO"] + [k for k in delta.abs().max(axis=1).sort_values(ascending=False).index
-                          if k != "MEXICO"]
-    delta = delta.loc[[k for k in order if k in delta.index]]
-    x = np.arange(len(delta)); w = 0.38
-    cols = ["#9A9A96", "#A8705E"]
+    delta = delta.drop(index="MEXICO", errors="ignore")
+    delta = delta[(delta.abs() > 5).any(axis=1)]
+    delta = delta.loc[delta.abs().max(axis=1).sort_values(ascending=False).index]
+    x = np.arange(len(delta)); w = 0.8 / len(cases)
+    cols = ["#9A9A96", "#D9B7A9", "#A8705E", "#5E7488"]
+    span = max(delta.values.max() - min(delta.values.min(), 0), 1.0)
     for i, c in enumerate(cases):
         v = delta[c].values
-        ax.bar(x + (i - 0.5) * w, v, w, color=cols[i % 2], label=_case_label(c))
-        for xi, vi in zip(x + (i - 0.5) * w, v):
-            if abs(vi) >= 0.5:
-                ax.text(xi, vi + (2.5 if vi >= 0 else -2.5), f"{vi:+.0f}", ha="center",
-                        va="bottom" if vi >= 0 else "top", fontsize=6, color=INK)
+        off = (i - (len(cases) - 1) / 2) * w
+        ax.bar(x + off, v, w, color=cols[i % 4], label=_case_label(c))
+        for xi, vi in zip(x + off, v):
+            if abs(vi) >= 5:
+                ax.text(xi, vi + (0.02 * span if vi >= 0 else -0.02 * span), f"{vi:+.0f}",
+                        ha="center", va="bottom" if vi >= 0 else "top", fontsize=5, color=INK)
     ax.axhline(0, color=INK, lw=0.6)
     ax.set_xticks(x); ax.set_xticklabels([NICE.get(k, k) for k in delta.index])
-    ax.set_ylabel(f"Change in US gas exports, {year}\n(sovereignty minus reference, BCM)")
-    lo, hi = delta.values.min(), delta.values.max()
-    ax.set_ylim(lo - 14, hi + 14)
-    ax.legend(loc="lower right", frameon=False)
+    ax.set_ylabel(f"Cumulative change in US gas exports,\n{yrs[0]}\u2013{yrs[-1]} (sovereignty minus reference, BCM)")
+    lo, hi = min(delta.values.min(), 0), delta.values.max()
+    ax.set_ylim(lo - 0.12 * span, hi + 0.15 * span)
+    ax.legend(loc="upper right", frameon=False)
     ax.text(-0.115, 1.02, "e", transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
     handles = [Rectangle((0, 0), 1, 1, fc=c, ec="none") for c in GCOL.values()]
     fig.legend(handles, GCOL.keys(), loc="lower center", ncol=5, fontsize=6.5, frameon=False,
