@@ -1,6 +1,6 @@
 # Energy Sovereignty Leakage (ESL): a global gas-trade model
 
-Code and data for the paper **"Coal carbon pricing amplifies energy sovereignty leakage in global gas markets."**
+Code and data for the paper **"Coal-only carbon pricing can amplify energy-sovereignty leakage in global gas markets."**
 
 This repository contains a 19-region, least-cost global gas-trade optimisation
 (2025–2050; snapshots every five years, counterfactual solved every second year) built on [PyPSA](https://pypsa.org), coupled to a
@@ -14,13 +14,15 @@ of US pipeline imports with domestic shale as the test case.
 - At today's prices about **14%** of the US gas displaced by Mexican self-supply
   is re-exported (cumulative share, 2025–2050; median 19%, 90% interval 6–39%
   across parameter uncertainty). The rest stays unproduced.
-- Leakage is a **dose–response**: it rises almost linearly with a carbon price
-  on coal (about 40% at $21 and 59% at $42 per tCO₂) and with a reliability
-  premium above ~1.5 $/MMBtu. A lifecycle-complete carbon price holds it at
-  14–27%.
-- Only about three-fifths of the leaked gas displaces coal, so leakage raises
-  global emissions; the gas–coal ranking itself depends on the upstream methane
-  rate.
+- Leakage is a **dose–response**: it rises with a **coal-only carbon price**
+  (about 40% at $21 and 59% at $42 per tCO₂). A lifecycle-complete carbon price
+  holds it at 14–27%. The amplification needs spare US export capacity and a
+  switchable coal fleet abroad.
+- The share is the same for a partial or delayed phase-out and for an import cut
+  met by lower Mexican gas demand instead of shale.
+- Only about half of the leaked gas displaces coal. The net emissions effect is
+  near zero at today's prices and an increase under coal-only pricing in the
+  central case; it depends on plant efficiency, demand elasticity and methane.
 
 ## Requirements
 
@@ -46,6 +48,10 @@ python run_carbonsweep.py    # carbon-price axis -> carbon_sweep.csv
 python run_experiments.py    # validation, scenarios, uncertainty, sensitivity, policy
 python run_market_modes.py   # contract floors vs pure least-cost
 python run_hormuz_sensitivity.py  # prolonged Hormuz closure variant (optional)
+python run_elasticity_sensitivity.py  # demand elasticity vs emissions sign (optional)
+python run_scenario_flows.py      # reference vs sovereignty flows (main Fig. 2)
+python run_policy_variants.py     # partial / delayed / demand-led pathways, LNG and coal conditions
+python src/emissions_ledger.py    # fuel- vs electricity-basis emissions ledger (no solve)
 ```
 
 Then regenerate the remaining figures:

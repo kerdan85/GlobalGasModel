@@ -1,0 +1,13 @@
+Variant,Case,cum_ESL,displaced_BCM,leak_BCM,coal_share_pct
+baseline,no carbon price,14.2,1119,159,60
+baseline,coal-only carbon price $42/tCO2,58.9,985,580,47
+half phase-out,no carbon price,13.8,664,92,59
+half phase-out,coal-only carbon price $42/tCO2,61.6,536,330,48
+delayed 5 years,no carbon price,12.8,799,102,58
+delayed 5 years,coal-only carbon price $42/tCO2,63.3,690,437,50
+demand-led,no carbon price,14.2,1119,159,60
+demand-led,coal-only carbon price $42/tCO2,58.9,985,580,47
+US LNG capped,no carbon price,20.5,1124,231,60
+US LNG capped,coal-only carbon price $42/tCO2,0.7,1053,7,0
+half coal switching,no carbon price,25.6,1168,299,53
+half coal switching,coal-only carbon price $42/tCO2,38.4,1032,396,17

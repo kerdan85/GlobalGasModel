@@ -1,0 +1,9 @@
+elasticity_scale,Case,cum_ESL,cum_leak_BCM,coal_displaced_BCM,coal_share_pct,dE_GWP100_Mt,dE_GWP20_Mt
+0.0,no carbon price,11.9,130.0,130.0,100.0,-85.0,-45.0
+0.0,carbon price $42/tCO2,61.8,604.0,604.0,100.0,-397.0,-207.0
+0.5,no carbon price,12.1,133.0,106.0,79.0,20.0,80.0
+0.5,carbon price $42/tCO2,61.7,608.0,358.0,59.0,573.0,927.0
+1.0,no carbon price,14.2,159.0,95.0,60.0,141.0,232.0
+1.0,carbon price $42/tCO2,58.9,580.0,270.0,47.0,824.0,1208.0
+1.5,no carbon price,19.6,223.0,120.0,54.0,255.0,393.0
+1.5,carbon price $42/tCO2,53.0,523.0,185.0,35.0,971.0,1355.0

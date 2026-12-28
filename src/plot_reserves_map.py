@@ -1,13 +1,11 @@
 # ==========================================================
 # plot_reserves_map.py
 #
-# Publication-grade world map of unconventional (shale) gas
-# resources, in the paper's restrained style. Countries are
-# shaded by development STATUS (producer / planned / frontier /
-# conventional potential) and the largest shale-gas resource
-# holders are labelled with their technically-recoverable
-# resource (TRR). The paper's focus countries -- the United
-# States and Mexico -- are accented.
+# World map of unconventional (shale) gas resources. Default design (main):
+# proportional symbols sized by technically-recoverable resource (TRR) and
+# coloured by development status, on an Equal Earth projection, with a ranked
+# bar chart of the same data. The earlier choropleth is kept as main_classic().
+# The paper's focus countries -- the United States and Mexico -- are accented.
 #
 # This is an ORIGINAL figure built from public data
 # (EIA/ARI technically-recoverable shale resource estimates;
@@ -45,9 +43,9 @@ _OUTDIR = os.path.join(_ROOT, "outputs", "figures")
 # Energy Institute Statistical Review. Values are public and
 # approximate -- adjust/extend as needed.
 # ----------------------------------------------------------
-STATUS_PRODUCER   = "Current unconventional producer"
-STATUS_PLANNED    = "Planned production"
-STATUS_FRONTIER   = "Frontier potential"
+STATUS_PRODUCER   = "Producing shale gas"
+STATUS_PLANNED    = "Development planned"
+STATUS_FRONTIER   = "Undeveloped"
 STATUS_CONV       = "Conventional-gas potential"
 
 DATA = {
@@ -56,20 +54,22 @@ DATA = {
     "CAN": (16.2, STATUS_PRODUCER),
     "CHN": (31.6, STATUS_PRODUCER),
     "ARG": (22.7, STATUS_PRODUCER),
-    "AUS": (12.2, STATUS_PRODUCER),
+    # Australia: unconventional output is coal-seam gas; shale is undeveloped
+    "AUS": (12.2, STATUS_FRONTIER),
     "MEX": (15.4, STATUS_FRONTIER),
     "DZA": (20.0, STATUS_FRONTIER),
     "ZAF": (11.0, STATUS_FRONTIER),
     "POL": (4.1,  STATUS_FRONTIER),
     "TUR": (0.7,  STATUS_FRONTIER),
     "GBR": (0.7,  STATUS_FRONTIER),
-    "SAU": (17.0, STATUS_PLANNED),
+    # Saudi Arabia omitted: no assessed national resource (the 600 tcf figure
+    # is an unofficial ministerial estimate, not in the EIA assessments).
     "ARE": (5.8,  STATUS_PLANNED),
-    "RUS": (8.1,  STATUS_CONV),
-    "IRN": (0.0,  STATUS_CONV),
-    "QAT": (0.0,  STATUS_CONV),
-    "MOZ": (0.0,  STATUS_CONV),
-    "TZA": (0.0,  STATUS_CONV),
+    # Shale gas only. Russia's shale (285 tcf) is undeveloped -> frontier; its
+    # (much larger) conventional gas is not shown. Conventional-only countries
+    # (Iran, Qatar, Mozambique, Tanzania) were dropped: the figure is shale only.
+    "RUS": (8.1,  STATUS_FRONTIER),
+    "BRA": (6.9,  STATUS_FRONTIER),   # EIA/ARI 2013: 245 tcf
 }
 
 # Sequential warm (YlOrBr-style) ramp for development status: darkest =
@@ -114,7 +114,132 @@ def iso_column(world):
     raise KeyError("no ISO-3 column found in world geometry")
 
 
+# ----------------------------------------------------------
+# Redesigned figure (default): proportional-symbol map + ranked bars
+# ----------------------------------------------------------
+STATUS_ORDER = (STATUS_PRODUCER, STATUS_PLANNED, STATUS_FRONTIER)
+COL = {STATUS_PRODUCER: "#33566E",    # deep steel blue
+       STATUS_PLANNED:  "#7E9DB5",    # light steel
+       STATUS_FRONTIER: "#B0614A",    # brick (Mexico's class)
+       STATUS_CONV:     "#C9BFA6"}    # sand
+TINT = {STATUS_PRODUCER: "#D5DEE5", STATUS_PLANNED: "#E3EAEF",
+        STATUS_FRONTIER: "#F0DCD5", STATUS_CONV: "#EFEADD"}
+LAND, EDGE, INK = "#ECEBE7", "#FFFFFF", "#2E2E2C"
+NAMES = dict(ISO_NAME, POL="Poland", TUR="T\u00fcrkiye", GBR="United Kingdom",
+             ARE="UAE", BRA="Brazil", IRN="Iran", QAT="Qatar", MOZ="Mozambique", TZA="Tanzania")
+# label offsets in points (dx, dy) to keep names clear of neighbouring symbols
+OFFSET = {"USA": (-36, -8), "MEX": (-32, -14), "CAN": (24, 18), "ARG": (26, -6),
+          "CHN": (34, 10), "AUS": (-30, -14), "DZA": (-30, 12), "ARE": (30, -12),
+          "ZAF": (-28, 4), "RUS": (28, 12)}
+
+
+def _project(world):
+    """Equal Earth if the local PROJ supports it, else Robinson, else lon/lat."""
+    for crs in ("+proj=eqearth +datum=WGS84", "ESRI:54030"):
+        try:
+            return world.to_crs(crs)
+        except Exception:
+            continue
+    return world.to_crs("EPSG:4326")
+
+
 def main():
+    import numpy as np
+    os.makedirs(_OUTDIR, exist_ok=True)
+    world = load_world()
+    iso = iso_column(world)
+    world = world[world[iso] != "ATA"].copy()
+    world = _project(world)
+    world["status"] = world[iso].map(lambda k: DATA.get(k, (None, None))[1])
+    world["fill"] = world["status"].map(TINT).fillna(LAND)
+
+    fig = plt.figure(figsize=(7.2, 3.5))
+    gs = fig.add_gridspec(1, 2, width_ratios=[3.05, 1.0], wspace=0.02,
+                          left=0.005, right=0.985, top=0.94, bottom=0.12)
+    ax = fig.add_subplot(gs[0])
+
+    # ---- a: map -------------------------------------------------------
+    world.plot(ax=ax, color=world["fill"], edgecolor=EDGE, linewidth=0.3, zorder=1)
+    # outline the focus countries, dropping small islands (Hawaii etc.)
+    focus = world[world[iso].isin(["USA", "MEX"])].explode(index_parts=False)
+    focus = focus[focus.area > 0.05 * focus.area.max()]
+    focus.boundary.plot(ax=ax, edgecolor=INK, linewidth=0.7, zorder=2)
+
+    K = 22.0                                   # symbol area (pt^2) per tcm
+    for code, (tcm, status) in sorted(DATA.items(), key=lambda kv: -kv[1][0]):
+        sub = world[world[iso] == code]
+        if sub.empty or tcm <= 0:
+            continue
+        # anchor on the largest polygon (avoids Alaska / overseas territories)
+        geom = sub.geometry.iloc[0]
+        if geom.geom_type == "MultiPolygon":
+            geom = max(geom.geoms, key=lambda g: g.area)
+        pt = geom.representative_point()
+        ax.scatter([pt.x], [pt.y], s=K * tcm, color=COL[status], alpha=0.9,
+                   edgecolor="white", linewidth=0.6, zorder=4)
+        if tcm >= 8:
+            ax.annotate(f"{tcm:.0f}", (pt.x, pt.y), ha="center", va="center",
+                        fontsize=5.5, color="white", fontweight="bold", zorder=5)
+        if code in OFFSET:
+            dx, dy = OFFSET[code]
+            ax.annotate(NAMES.get(code, code), (pt.x, pt.y), xytext=(dx, dy),
+                        textcoords="offset points", ha="left" if dx > 0 else "right",
+                        va="center", fontsize=6,
+                        fontweight="bold" if code in ("USA", "MEX") else "normal",
+                        color=INK, zorder=6,
+                        arrowprops=dict(arrowstyle="-", color="#8A8A86", lw=0.4,
+                                        shrinkA=1,
+                                        shrinkB=(K * tcm / np.pi) ** 0.5 + 0.5))
+    ax.set_axis_off()
+    ax.set_aspect("equal")
+    ax.margins(0.01)
+    ax.text(0.0, 1.0, "a", transform=ax.transAxes, fontsize=8, fontweight="bold",
+            va="bottom")
+
+    # status key: one row under the map
+    handles = [Patch(facecolor=COL[s], edgecolor="none", label=s) for s in STATUS_ORDER]
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.02, 0.03),
+               ncol=3, frameon=False, fontsize=5.5, handlelength=1.0,
+               columnspacing=1.2, handletextpad=0.5)
+    # size key: three reference circles in the empty south-east Pacific
+    ax.text(0.02, 0.36, "Shale-gas resource", transform=ax.transAxes,
+            fontsize=5.5, color=INK, va="center")
+    for xf, v in zip((0.035, 0.095, 0.175), (5, 15, 30)):
+        ax.scatter([xf], [0.22], s=K * v, transform=ax.transAxes, color="#B8B8B4",
+                   edgecolor="white", linewidth=0.6, zorder=4, clip_on=False)
+        ax.text(xf, 0.07, f"{v} tcm", transform=ax.transAxes, fontsize=5.5,
+                color=INK, ha="center", va="center")
+
+    # ---- b: ranked resource -------------------------------------------
+    bx = fig.add_subplot(gs[1])
+    rows = sorted(((c, v[0], v[1]) for c, v in DATA.items() if v[0] > 0),
+                  key=lambda r: r[1])
+    y = np.arange(len(rows))
+    bx.barh(y, [r[1] for r in rows], color=[COL[r[2]] for r in rows], height=0.72)
+    for yi, r in zip(y, rows):
+        bx.text(r[1] + 0.6, yi, f"{r[1]:.0f}" if r[1] >= 1 else f"{r[1]:.1f}",
+                va="center", fontsize=5.5, color=INK)
+    bx.set_yticks(y)
+    bx.set_yticklabels([NAMES.get(r[0], r[0]) for r in rows], fontsize=5.5)
+    for lab, r in zip(bx.get_yticklabels(), rows):
+        if r[0] in ("USA", "MEX"):
+            lab.set_fontweight("bold")
+    bx.set_xlim(0, max(r[1] for r in rows) * 1.18)
+    bx.set_xlabel("Technically recoverable shale gas (tcm)", fontsize=5.5)
+    bx.tick_params(axis="x", labelsize=5.5, length=2)
+    bx.tick_params(axis="y", length=0)
+    for s in ("top", "right", "left"):
+        bx.spines[s].set_visible(False)
+    bx.text(-0.42, 1.0, "b", transform=bx.transAxes, fontsize=8, fontweight="bold",
+            va="bottom")
+
+    png = os.path.join(_OUTDIR, "Fig_unconventional_gas_map.png")
+    plt.savefig(png, dpi=300)
+    plt.close(fig)
+    print(f"Wrote {png}")
+
+
+def main_classic():
     os.makedirs(_OUTDIR, exist_ok=True)
     world = load_world()
     iso = iso_column(world)
@@ -193,7 +318,7 @@ def main():
             transform=ax.transAxes, ha="right", va="top", fontsize=7, color="#888888")
 
     plt.tight_layout()
-    png = os.path.join(_OUTDIR, "Fig_unconventional_gas_map.png")
+    png = os.path.join(_OUTDIR, "Fig_unconventional_gas_map_v1.png")
     plt.savefig(png, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"Wrote {png}")

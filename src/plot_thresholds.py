@@ -90,10 +90,10 @@ def plot_thresholds():
     fb, fby = _p("outputs", "carbon_sweep.csv"), _p("outputs", "carbon_sweep_years.csv")
     if os.path.exists(fby):
         _panel(ax[1], pd.read_csv(fby), "carbon_price_USD_tCO2",
-               "Carbon price on coal (\\$/tCO$_2$)", "b")
+               "Coal-only carbon price (\\$/tCO$_2$)", "b")
     elif os.path.exists(fb):
         _panel(ax[1], None, "carbon_price_USD_tCO2",
-               "Carbon price on coal (\\$/tCO$_2$)", "b", summary=pd.read_csv(fb))
+               "Coal-only carbon price (\\$/tCO$_2$)", "b", summary=pd.read_csv(fb))
     else:
         ax[1].text(0.5, 0.5, "carbon_sweep.csv\nnot found",
                    ha="center", va="center", transform=ax[1].transAxes)

@@ -143,7 +143,7 @@ def complete_pricing():
     df = pd.read_csv(p)
     fig, ax = plt.subplots(figsize=(5.0, 3.3))
     ax.plot(df.carbon_price, df.ESL_asymmetric, "o-", color=BRICK, ms=4,
-            label="carbon price on coal only")
+            label="coal-only carbon price")
     ax.plot(df.carbon_price, df.ESL_complete, "s--", color="#5E7488", ms=4,
             label="lifecycle-complete carbon price")
     ax.set_xlabel("Carbon price (\\$/tCO$_2$)")

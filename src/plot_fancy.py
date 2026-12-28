@@ -174,6 +174,7 @@ def scenario_alluvial(year=None, case="no carbon price", fname="Y3_scenario_allu
 
 def _case_label(c):
     """'carbon price $42/tCO2' -> mathtext-safe label with a subscript."""
+    c = c if c.startswith(("no ", "coal-only")) else "coal-only " + c
     return c.replace("$", chr(92) + "$").replace("tCO2", "tCO$_2$")
 
 

@@ -1077,3 +1077,77 @@ cont.42 (2026-12-27): release v.1.0.4, DOI 10.5281/zenodo.25703564 -> manuscript
 cont.43: IGK's Gurobi run of run_scenario_flows.py (20:53): 2050 US export change sov-ref: no carbon Mexico -88, Europe +19; $42 Mexico -86, China +22, South Asia +5, NE Asia +5, SE Asia +2, Europe +2 (sandbox had China +24, NE Asia +1). Fig. 3 caption adjusted.
 cont.44 (2026-12-27): 'wow factor' pass. Abstract reordered to lead with the carbon-price x sovereignty interaction (<=150 w); intro para 3 + one sentence; results heading 2 renamed; Discussion para 1 leads with the interaction; cover letter findings reordered. Title unchanged pending IGK choice among alternatives. latex/ rebuilt.
 cont.45 (2026-12-27): TITLE CHANGED (IGK) to 'Coal carbon pricing amplifies energy sovereignty leakage in global gas markets' in manuscript, SI, cover letter, README; running head kept. latex/ rebuilt.
+cont.46 (2026-12-27): Figures spread through the text (IGK): intro paragraph split in three; Fig.1 (resource map) after the Mexico paragraph, Fig.2 (flows) after the baseline paragraph; scenario grid moved to the first results section -> now Fig.4 (NA flows = Fig.3). Citations renumber automatically. latex/ rebuilt.
+cont.47 (2026-12-27): Pre-submission hardening. (i) "quadruple" softened to "three- to fourfold" (abstract, intro, heading, results, discussion, cover letter): 14.2->58.9 is x4.1 but baseline is a local low; vs MC median 19 it is x3.1. (ii) NEW run_elasticity_sensitivity.py: demand elasticity x0/0.5/1/1.5. Sandbox: leakage 11.9/12.1/14.2/19.6% (no carbon), 61.8/61.7/58.9/53.0% ($42); coal share 100/79/60/54 and 100/59/47/35; dE (GWP100/20, Mt) -85/-45, +20/+80, +141/+232, +256/+393; $42: -397/-207, +573/+927, +824/+1208, +971/+1355. => leaked VOLUME robust; emissions SIGN holds for any elastic demand tested, reverses only for inelastic demand. Manuscript climate section + abstract ("in our central case") + SI table tab:elasticity updated with these SANDBOX numbers -> to be confirmed by IGK's run. New code -> another release/DOI.
+
+---
+## cont.48 — External (ChatGPT) review pass (2026-12-27/28)
+Audit of the review: repository claim WRONG (GitHub README verified current); other points valid.
+Changes (IGK approved all):
+- TITLE -> "Coal-only carbon pricing can amplify energy-sovereignty leakage in global gas markets".
+- Terminology "carbon price on coal" -> "coal-only carbon price" (manuscript, SI, cover letter,
+  README, figure labels; ESL_thresholds, X4, Y4 regenerated from IGK's CSVs).
+- EMISSIONS LEDGER: intensities are per MJ fuel; no plant-efficiency adjustment existed. New
+  src/emissions_ledger.py (no solve): dE = L*I_gas - rho*C*I_coal, rho = 1 (fuel), 1.2, 1.4
+  (electricity; 55% CCGT vs 39% coal - cites GonzalezSalazar2018, TO BE CONFIRMED by IGK).
+  From IGK's outputs: no carbon +142/+233 (rho 1), -7/+59 (rho 1.4); $42: +824/+1207, +403/+717.
+  Break-even share 0.83/0.92 (fuel), 0.59/0.66 (electricity). Elasticity x rho table (IGK's run of
+  run_elasticity_sensitivity.py matched the sandbox). Claim narrowed: near-neutral at today's
+  prices, increase under coal-only pricing in the central case; conditional on demand elasticity.
+- Total effect vs leakage: Mexican term = 1,104 BCM shale; +242 (GWP100) / +667 (GWP20) Mt per
+  percentage point of Mexican-minus-US upstream methane.
+- NEW run_policy_variants.py. SANDBOX (to be confirmed by IGK): baseline 14.2/58.9; half
+  phase-out 13.8/61.6; delayed 5 yr 12.8/63.3; demand-led 14.2/58.9; US LNG capped 250 BCM
+  20.5/0.7; half coal fleet 27.8/38.4 (no carbon / $42). => share independent of depth, timing
+  and of shale vs demand-led; amplification needs spare liquefaction capacity and coal fleet.
+- Bounding-case caveat moved to the introduction; "follows from design" sentence added.
+- Section "Only part of the leaked gas displaces coal" merged into the climate section (renamed
+  "Leakage forgoes the climate benefit of coal displacement").
+- Flow maps (world, North America) moved to Extended Data (ED Figs 3-4). Main: 6 figures
+  (resource map, scenario Sankey grid, delivered-cost margin, leakage response, complete pricing,
+  regional emissions) + 4 ED. Main text ~3,115 words, abstract 150.
+- Cover letter and README rewritten to match. latex/ rebuilt.
+OPEN: IGK to run run_policy_variants.py + src/emissions_ledger.py; confirm efficiency citation;
+new release + DOI; compile in Overleaf (cross-refs to ED figures use \ref inside ED counter).
+cont.49: world flow map restored to main text (Fig. 2) at IGK's request; North America map stays in Extended Data (ED Fig. 3). Main 7 figs + 3 ED. latex/ rebuilt.
+
+## cont.50 — Policy variants confirmed by official Gurobi run (2026-12-27)
+IGK ran run_policy_variants.py + src/emissions_ledger.py + build_overleaf.py. All variants match
+the sandbox except "half coal switching, no carbon price": official 25.6% (299 of 1,168 BCM),
+sandbox had 27.8%. Baseline displaced at $42 is 985 (not 986). Corrected SI tab:variants and the
+"28% to 38%" sentence in SI and manuscript to "26% to 38%". Coal-displacing share in that variant:
+53% (no carbon), 17% ($42). Emissions ledger reproduced exactly (+142/+233, -7/+59; +824/+1207,
++403/+717). Variants numbers are no longer sandbox-only.
+- Shale map redesign (proportional circles + ranked bars, src/plot_reserves_map.py) written but
+  not yet rendered; old map kept as Fig_unconventional_gas_map_v1.png. Fig. 1 caption pending.
+
+## cont.51 — Figure 1 (shale map) redesigned (2026-12-27)
+src/plot_reserves_map.py main(): proportional circles (area ~ TRR, colour = status) on Equal
+Earth + ranked bar chart (panel b); title, subtitle and hub-price boxes removed. Old choropleth
+kept as main_classic() -> Fig_unconventional_gas_map_v1.png. After IGK's renders: size key moved
+to the SE Pacific, status key in one row under the map, leader lines stop at circle edge, Hawaii
+outline dropped, K=22, labels repositioned (Canada, Australia, South Africa). Figure 1 caption
+rewritten for panels a/b. Data unchanged (EIA/ARI 2013).
+
+## cont.52 — Figure 1 data consistency (2026-12-27)
+IGK noticed Russia (8 tcm shale) was coloured "Conventional-gas potential". Figure is now shale
+only: conventional class removed (Iran, Qatar, Mozambique, Tanzania dropped), Russia reclassified
+as frontier, Brazil added (6.9 tcm, EIA/ARI 2013, was missing from the top ten). Caption notes
+conventional gas is not shown. OPEN: Saudi Arabia 17 tcm and UAE 5.8 tcm are not from EIA/ARI
+2013 -- source to be confirmed and cited.
+
+## cont.53 — Figure 1: Saudi Arabia dropped, UAE sourced (2026-12-27)
+Saudi Arabia (17 tcm) removed from the shale map: the 600 tcf figure is a 2013 ministerial "rough
+estimate" (al-Naimi), not an assessed resource; EIA never assessed the country. UAE 5.8 tcm
+confirmed (EIA 2015 supplement, 205.3 tcf) -> new bib entry EIA_UAE2015, cited in Fig. 1 caption;
+UAE now labelled on the map. All Figure 1 values are now EIA (2013 + 2015 supplement).
+
+- cont.53b: Fig. 1 caption now states panels show resource, not production (China largest resource; US largest producer).
+
+## cont.54 — Figure 1: status = shale production status (2026-12-27)
+Legend relabelled Producing shale gas / Development planned / Undeveloped. Australia moved to
+Undeveloped (its unconventional output is coal-seam gas, not shale). Caption: ~940 BCM global shale
+gas in 2024, nearly 90% US (IEA 2025, Implications of Oil and Gas Field Decline Rates; new bib
+entry iea_decline2025). No production panel added: no reliable shale-only series found for Canada
+and Argentina. Cross-checks: US 81.2 bcf/d Jan-Sep 2024 (EIA) ~ 840 BCM/yr; China >25 BCM (NEA).
+OPEN: IGK to confirm IEA report year/title and that Mexico caption wording compiles.
